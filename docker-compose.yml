@@ -1,0 +1,73 @@
+# Il portale sul VPS, accanto a license.blits.cloud (che resta separato e si
+# raggiunge via HTTPS come un servizio qualunque).
+#
+#   docker compose --env-file .env up -d --build
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    depends_on:
+      - web
+
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      APP_URL: ${APP_URL}
+      DATABASE_URL: mysql://tornova:${MYSQL_PASSWORD}@mysql:3306/tornova
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${APP_URL}
+      KEYGEN_URL: ${KEYGEN_URL}
+      KEYGEN_ACCOUNT_ID: ${KEYGEN_ACCOUNT_ID}
+      KEYGEN_TOKEN: ${KEYGEN_TOKEN}
+      KEYGEN_PRODUCT_SCOREBOARD: ${KEYGEN_PRODUCT_SCOREBOARD}
+      KEYGEN_PRODUCT_LEDWALL: ${KEYGEN_PRODUCT_LEDWALL}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      RESEND_API_KEY: ${RESEND_API_KEY}
+      EMAIL_FROM: ${EMAIL_FROM}
+      DATA_DIR: /data
+    volumes:
+      - app_data:/data
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    # Solo su 127.0.0.1: serve a drizzle-kit e a `npm run dev` sulla macchina,
+    # non è raggiungibile da fuori. In produzione si può togliere.
+    ports:
+      - "127.0.0.1:${MYSQL_HOST_PORT:-3307}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: tornova
+      MYSQL_USER: tornova
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  caddy_data:
+  caddy_config:
+  mysql_data:
+  app_data:

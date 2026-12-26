@@ -1,0 +1,100 @@
+.tl {
+  margin-top: var(--s-8);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-panel);
+}
+
+.ruler {
+  position: relative;
+  height: 34px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+.tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.tickLabel { position: absolute; top: 9px; transform: translateX(4px); }
+
+.cue {
+  position: absolute;
+  top: 4px;
+  height: 18px;
+  padding-inline: 5px;
+  border-radius: var(--r-xs);
+  transform: translateX(-1px);
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-status);
+}
+
+.track { display: grid; grid-template-columns: 148px 1fr; border-bottom: 1px solid var(--border); }
+.track:last-child { border-bottom: 0; }
+.head { min-width: 0; padding: var(--s-3) var(--s-4); border-right: 1px solid var(--border); }
+.head b { display: block; font-size: 13px; font-weight: 600; }
+.head span { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+
+.lane {
+  position: relative;
+  height: 58px;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(10% - 1px),
+    var(--border) calc(10% - 1px),
+    var(--border) 10%
+  );
+}
+
+.clip {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding-inline: 8px;
+  border-radius: var(--r-xs);
+}
+.clipLabel {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--on-status);
+}
+.keyframe {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  background: var(--text);
+  transform: rotate(45deg);
+}
+.wave {
+  position: absolute;
+  inset: 0;
+  opacity: 0.45;
+  background: repeating-linear-gradient(to right, transparent 0 2px, var(--on-status) 2px 3px);
+}
+
+.playhead { position: absolute; top: 0; bottom: 0; z-index: 3; width: 1px; background: var(--alert); }
+.playhead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -4px;
+  border: 4px solid transparent;
+  border-top-color: var(--alert);
+}
+
+@media (max-width: 900px) {
+  .track { grid-template-columns: 104px 1fr; }
+}

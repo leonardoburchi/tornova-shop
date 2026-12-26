@@ -1,0 +1,23 @@
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# Gli zip dei tabelloni arrivano a 1 GB: l'upload in admin deve passare.
+	request_body {
+		max_size 1GB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy web:3000 {
+		# Un upload da 1 GB può metterci: non chiudere la connessione prima.
+		transport http {
+			read_timeout 30m
+			write_timeout 30m
+		}
+	}
+}

@@ -1,0 +1,46 @@
+{
+  "Shop": {
+    "metaTitle": "Shop",
+    "metaDescription": "Licences, custom scoreboards, consoles, sirens and stop lamps. We ship worldwide.",
+    "title": "Shop",
+    "lede": "Licences for both programs, scoreboards the app installs for you, and the electronics around the table. We ship worldwide.",
+
+    "software": "Software",
+    "softwareText": "Licences for LEDwall Manager and Basket Scoreboard, with features you add to the licence you already have.",
+    "boards": "Custom scoreboards",
+    "boardsText": "Signed packages the app downloads and installs by itself after you buy.",
+    "hardware": "Consoles and sirens",
+    "hardwareText": "The table console, network sirens and lights. Plug them in and go.",
+    "browse": "Browse",
+    "productsOne": "{count} product",
+    "productsOther": "{count} products",
+
+    "softwareTitle": "Licences",
+    "softwareLede": "A licence lasts a year and is activated on the PC you work on. Features are added to a licence you already have: the key doesn't change and nothing is reinstalled.",
+    "plans": "Plans",
+    "duration": "{months} months",
+    "unlocks": "Unlocks",
+
+    "boardsTitle": "Custom scoreboards",
+    "boardsLede": "Seven ready-made styles, plus bespoke ones with the club's name and colours. After you buy, the entitlement goes on your licence and the app installs the scoreboard at the next start.",
+    "collection": "Collection",
+    "allCollections": "All",
+
+    "hardwareTitle": "Consoles and sirens",
+    "hardwareLede": "The electronics around the court. Data sheets and photos arrive with the next batch.",
+
+    "priceFrom": "from",
+    "priceTbd": "Price to be set",
+    "addToCart": "Add to cart",
+    "comingSoon": "The cart arrives in the next phase",
+    "requires": "Requires",
+    "included": "Included in the package",
+    "highlights": "Highlights",
+    "faq": "Frequently asked questions",
+    "boardId": "Identifier",
+    "entitlement": "Licence entitlement",
+    "backToBoards": "All scoreboards",
+    "previewNote": "On the finished site, the real scoreboard runs here with sample data.",
+    "notFound": "This product isn't here"
+  }
+}

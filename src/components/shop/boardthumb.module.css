@@ -1,0 +1,48 @@
+.thumb {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.teams { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+.score { font-family: var(--font-mono); font-weight: 700; font-size: clamp(24px, 4.5vw, 38px); line-height: 1; }
+.clock { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.08em; }
+
+/* Uno stile per pacchetto del catalogo: evocano il tabellone, non lo copiano. */
+
+.classic { background: #0d0f12; }
+.classic .score { color: #ef9f27; text-shadow: 0 0 10px rgb(239 159 39 / 0.35); }
+.classic .teams, .classic .clock { color: #8a6a2a; }
+
+.neon { background: radial-gradient(90% 130% at 50% 110%, #15325c 0%, #05070d 72%); }
+.neon .score { color: #fff; text-shadow: 0 0 10px #378add, 0 0 26px #378add; }
+.neon .teams, .neon .clock { color: #7fb4ea; }
+
+.street { background: #23262b; }
+.street .score { color: #f2f0e6; transform: rotate(-1.2deg); }
+.street .teams { color: #1d9e75; }
+.street .clock { color: #d85a30; }
+
+.vintage { background: radial-gradient(70% 90% at 50% 40%, #2a1d10 0%, #130c06 80%); }
+.vintage .score { color: #ffc46b; text-shadow: 0 0 6px #ff9b1f, 0 0 18px rgb(255 155 31 / 0.6); }
+.vintage .teams, .vintage .clock { color: #a8793a; }
+
+.tradition { background: linear-gradient(180deg, #4a0f14 0%, #230609 100%); }
+.tradition .score { color: #f3d79a; text-shadow: 0 1px 0 #7a5a1e; }
+.tradition .teams, .tradition .clock { color: #c9a35a; }
+
+.frost { background: linear-gradient(180deg, #0a2740 0%, #09131f 100%); }
+.frost .score { color: #dff2ff; text-shadow: 0 0 14px rgb(140 210 255 / 0.5); }
+.frost .teams, .frost .clock { color: #8fc6e8; }
+
+.sweater {
+  background:
+    repeating-linear-gradient(45deg, #1f3d2b 0 8px, #24472f 8px 16px),
+    #1f3d2b;
+}
+.sweater .score { color: #ffe9c7; }
+.sweater .teams { color: #e8584a; }
+.sweater .clock { color: #f0c04a; }

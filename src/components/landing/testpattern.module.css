@@ -1,0 +1,25 @@
+.pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pattern i {
+  position: absolute;
+  display: block;
+  width: var(--cell);
+  height: var(--cell);
+  opacity: 0.08;
+  animation: cell 9s var(--ease) infinite;
+}
+
+@keyframes cell {
+  0%, 8% { opacity: 0; }
+  14% { opacity: 0.5; }
+  30%, 100% { opacity: 0.08; }
+}
+
+@media (max-width: 900px) {
+  /* sul telefono le celle cadono sul testo */
+  .pattern { display: none; }
+}

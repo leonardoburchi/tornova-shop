@@ -1,0 +1,61 @@
+{
+  "Metadata": {
+    "siteName": "Tornova",
+    "homeTitle": "Tornova — software e tabelloni per eventi dal vivo",
+    "homeDescription": "LEDwall Manager e Basket Scoreboard: media server per ledwall e tabelloni per la pallacanestro. Progettati e costruiti in Italia, usati in tutto il mondo."
+  },
+  "Nav": {
+    "ledwall": "LEDwall Manager",
+    "scoreboard": "Basket Scoreboard",
+    "shop": "Shop",
+    "support": "Supporto",
+    "company": "Azienda",
+    "signIn": "Accedi",
+    "account": "Area clienti",
+    "language": "Lingua",
+    "skipToContent": "Vai al contenuto"
+  },
+  "Home": {
+    "eyebrow": "Software e tabelloni per eventi dal vivo",
+    "title": "Quello che si vede in palazzetto, scritto in Italia.",
+    "lede": "Due programmi per Windows: uno manda luce su un muro di LED, l'altro mostra il punteggio a un palazzetto. Stessa cura, stessa assistenza, due lingue.",
+    "ledwallTitle": "LEDwall Manager",
+    "ledwallText": "Media server per ledwall e proiezioni: stage in millimetri, pixel map automatiche, quattro uscite HDMI e timeline con i cue.",
+    "scoreboardTitle": "Basket Scoreboard",
+    "scoreboardText": "Tabellone e cronometro per la pallacanestro: tre schermi, le console del tavolo, i tabelloni custom e il controllo remoto.",
+    "discover": "Scopri",
+    "shopTitle": "Lo shop",
+    "shopText": "Licenze, tabelloni custom, console, sirene e stop lamp. Spedizioni in tutto il mondo.",
+    "shopCta": "Vai allo shop",
+    "madeInTitle": "Fatto in Italia, aperto al mondo",
+    "madeInText": "Progettiamo e costruiamo qui: il software, i tabelloni e l'elettronica. L'assistenza la fa chi il prodotto l'ha scritto, in italiano e in inglese.",
+    "photoArenaAlt": "Il PalaDozza vuoto prima della partita, con il cubo ledwall acceso e la luce rossa sul parquet.",
+    "photoArenaCaption": "PalaDozza, Bologna: un'ora prima della palla a due. Da qui in poi non si sbaglia.",
+    "photoTeamAlt": "Due persone chine su un portatile a bordo campo, in un palazzetto ancora vuoto.",
+    "photoTeamCaption": "L'assistenza la fa chi il programma l'ha scritto.",
+    "ledwallPhotoAlt": "Il cubo ledwall del PalaDozza con la grafica della Coppa Italia.",
+    "scoreboardPhotoAlt": "Il cubo ledwall con il tabellone: punteggio, cronometro dei 24 secondi, falli e timeout."
+  },
+  "Footer": {
+    "tagline": "Software e tabelloni per eventi dal vivo. Progettati e costruiti in Italia, usati in tutto il mondo.",
+    "products": "Prodotti",
+    "support": "Assistenza",
+    "company": "Azienda",
+    "docs": "Documentazione",
+    "downloads": "Download",
+    "myLicenses": "Le mie licenze",
+    "contact": "Contatti",
+    "about": "Chi siamo",
+    "workshop": "Il laboratorio",
+    "terms": "Condizioni di vendita",
+    "privacy": "Privacy",
+    "customBoards": "Tabelloni custom",
+    "hardware": "Console e sirene",
+    "legal": "© {year} Tornova · P. IVA da inserire"
+  },
+  "NotFound": {
+    "title": "Questa pagina non c'è",
+    "text": "L'indirizzo è sbagliato, oppure la pagina è stata spostata.",
+    "home": "Torna alla home"
+  }
+}

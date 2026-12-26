@@ -1,0 +1,61 @@
+{
+  "Metadata": {
+    "siteName": "Tornova",
+    "homeTitle": "Tornova — software and scoreboards for live events",
+    "homeDescription": "LEDwall Manager and Basket Scoreboard: a media server for LED walls and a scoreboard for basketball. Designed and built in Italy, used all over the world."
+  },
+  "Nav": {
+    "ledwall": "LEDwall Manager",
+    "scoreboard": "Basket Scoreboard",
+    "shop": "Shop",
+    "support": "Support",
+    "company": "Company",
+    "signIn": "Sign in",
+    "account": "Account",
+    "language": "Language",
+    "skipToContent": "Skip to content"
+  },
+  "Home": {
+    "eyebrow": "Software and scoreboards for live events",
+    "title": "What the arena sees, written in Italy.",
+    "lede": "Two Windows programs: one puts light on a wall of LEDs, the other puts the score in front of an arena. Same care, same support, two languages.",
+    "ledwallTitle": "LEDwall Manager",
+    "ledwallText": "A media server for LED walls and projection: the stage in millimetres, automatic pixel maps, four HDMI outputs and a timeline with cues.",
+    "scoreboardTitle": "Basket Scoreboard",
+    "scoreboardText": "Scoreboard and timing for basketball: three screens, the table consoles, custom scoreboards and remote control.",
+    "discover": "Find out more",
+    "shopTitle": "The shop",
+    "shopText": "Licences, custom scoreboards, consoles, sirens and stop lamps. We ship worldwide.",
+    "shopCta": "Go to the shop",
+    "madeInTitle": "Made in Italy, open to the world",
+    "madeInText": "We design and build it here: the software, the scoreboards and the electronics. Support comes from the people who wrote the product, in Italian and in English.",
+    "photoArenaAlt": "The empty PalaDozza before the game, with the LED cube lit and red light on the floor.",
+    "photoArenaCaption": "PalaDozza, Bologna: an hour before tip-off. From here on nothing can go wrong.",
+    "photoTeamAlt": "Two people bent over a laptop courtside, in an arena that is still empty.",
+    "photoTeamCaption": "Support comes from the people who wrote the program.",
+    "ledwallPhotoAlt": "The PalaDozza LED cube with the Coppa Italia graphics.",
+    "scoreboardPhotoAlt": "The LED cube with the scoreboard: score, 24-second shot clock, fouls and timeouts."
+  },
+  "Footer": {
+    "tagline": "Software and scoreboards for live events. Designed and built in Italy, used all over the world.",
+    "products": "Products",
+    "support": "Support",
+    "company": "Company",
+    "docs": "Documentation",
+    "downloads": "Downloads",
+    "myLicenses": "My licences",
+    "contact": "Contact",
+    "about": "About us",
+    "workshop": "The workshop",
+    "terms": "Terms of sale",
+    "privacy": "Privacy",
+    "customBoards": "Custom scoreboards",
+    "hardware": "Consoles and sirens",
+    "legal": "© {year} Tornova · VAT number to be added"
+  },
+  "NotFound": {
+    "title": "This page isn't here",
+    "text": "The address is wrong, or the page has moved.",
+    "home": "Back to the home page"
+  }
+}

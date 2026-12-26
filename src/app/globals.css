@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* I token del design system diventano utility Tailwind. `inline` tiene il
+   riferimento a var(...), così `bg-surface` segue il modo (sala o regia)
+   invece di congelare un colore. */
+@theme inline {
+  --color-surface: var(--bg);
+  --color-panel: var(--bg-panel);
+  --color-card: var(--bg-card);
+  --color-raised: var(--bg-raised);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-ink-3: var(--text-3);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-link: var(--accent-link);
+
+  --color-live: var(--live);
+  --color-standby: var(--standby);
+  --color-alert: var(--alert);
+  --color-live-fill: var(--live-fill);
+  --color-standby-fill: var(--standby-fill);
+  --color-alert-fill: var(--alert-fill);
+  --color-on-status: var(--on-status);
+
+  --color-q-amber: var(--q-amber);
+  --color-q-coral: var(--q-coral);
+  --color-q-green: var(--q-green);
+  --color-q-blue: var(--q-blue);
+
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-pill: var(--r-pill);
+
+  --ease-tornova: var(--ease);
+}
+
+/* Le tre famiglie: le stesse stringhe di tokens.css, qui perché Tailwind
+   generi le utility font-display / font-sans / font-mono. Se cambiano, vanno
+   cambiate in tutti e due i file. */
+@theme {
+  --font-display: var(--tn-space-grotesk, "Space Grotesk"), system-ui, sans-serif;
+  --font-sans: var(--tn-archivo, "Archivo"), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--tn-jetbrains-mono, "JetBrains Mono"), "Cascadia Mono", Consolas, monospace;
+}
+
+@layer components {
+  /* Il contenitore della pagina, col margine laterale che tiene anche su un
+     telefono con la barra di sistema di lato. */
+  .wrap {
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  }
+  .wrap-wide {
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  }
+  .measure { max-width: var(--measure); }
+}

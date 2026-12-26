@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200" role="img" aria-label="Tornova">
+  <title>Tornova — marchio, versione per fondi scuri</title>
+  <g fill="none" stroke-width="7.5" stroke-linecap="round">
+    <path d="M79.231 56.749 A30 30 0 0 1 56.749 79.231" stroke="#378ADD"/>
+    <path d="M43.251 79.231 A30 30 0 0 1 20.769 56.749" stroke="#1D9E75"/>
+    <path d="M20.769 43.251 A30 30 0 0 1 43.251 20.769" stroke="#EF9F27"/>
+    <path d="M56.749 20.769 A30 30 0 0 1 79.231 43.251" stroke="#D85A30"/>
+  </g>
+  <path d="M50 8 Q56 44 92 50 Q56 56 50 92 Q44 56 8 50 Q44 44 50 8 Z" fill="#FFFFFF"/>
+</svg>

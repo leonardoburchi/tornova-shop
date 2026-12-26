@@ -1,0 +1,40 @@
+{
+  "name": "tornova-portal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Portale Tornova: landing, shop, area clienti e backend di gestione.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:seed": "node --env-file=.env src/db/seed.ts",
+    "db:studio": "drizzle-kit studio",
+    "admin:make": "node --env-file=.env src/db/make-admin.ts"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.18",
+    "drizzle-orm": "^0.45.4",
+    "mysql2": "^3.24.6",
+    "next": "^16.4.5",
+    "next-intl": "^4.14.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "stripe": "^23.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  }
+}

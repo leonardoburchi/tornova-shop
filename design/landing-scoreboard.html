@@ -1,0 +1,779 @@
+<title>Basket Scoreboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   Tornova Basket Scoreboard — landing, modo "regia".
+   Token: DESIGN.md / design/tokens.css. Stessa impalcatura della landing
+   LEDwall Manager: il sistema è uno solo, cambia il prodotto davanti.
+   ===================================================================== */
+:root {
+  color-scheme: dark;
+
+  --bg: #0b1526;
+  --bg-panel: #101e35;
+  --bg-card: rgba(22, 50, 92, .55);
+  --bg-raised: #16325c;
+  --border: #243a5e;
+  --border-strong: #30507e;
+
+  --text: #ffffff;
+  --text-2: #8fa0b8;
+  --text-3: #6b7a94;
+
+  --accent: #378add;
+  --accent-hover: #4e99e3;
+  --accent-weak: rgba(55, 138, 221, .16);
+
+  --live: #1d9e75;
+  --standby: #ef9f27;
+  --alert: #d85a30;
+  --on-status: #0b1526;
+
+  --q-amber: #ef9f27;
+  --q-coral: #d85a30;
+  --q-green: #1d9e75;
+  --q-blue: #378add;
+
+  --grid-line: rgba(36, 58, 94, .85);
+
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Archivo", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px;
+  --s-8: 32px; --s-12: 48px; --s-16: 64px; --s-24: 96px; --s-32: 128px;
+
+  --r-xs: 2px; --r-sm: 4px; --r-md: 8px; --r-lg: 12px; --r-pill: 999px;
+  --cell: 48px;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: var(--font-sans); font-size: 16px; line-height: 1.625;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-xs); }
+
+.wrap {
+  max-width: 1200px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap-wide { max-width: 1440px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+section { padding-block: var(--s-24); }
+.band { border-top: 1px solid var(--border); }
+
+.eyebrow {
+  display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap;
+  font-size: 12px; line-height: 16px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--text-2);
+}
+.eyebrow svg { width: 11px; height: 11px; fill: currentColor; flex: none; }
+.h2 { font-size: 40px; line-height: 44px; letter-spacing: -.02em; margin-top: var(--s-3); }
+.lede { font-size: 18px; line-height: 28px; color: var(--text-2); max-width: 62ch; margin-top: var(--s-4); }
+.mono { font-family: var(--font-mono); }
+
+/* ---------- barra ---------- */
+header.nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: rgba(16, 30, 53, .92); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 30; background: #101e35;
+}
+.nav .bar { display: flex; align-items: center; gap: var(--s-6); height: 64px; }
+.brand { display: flex; align-items: center; gap: var(--s-3); text-decoration: none; color: var(--text); flex: none; }
+.brand svg { width: 28px; height: 28px; display: block; }
+.brand b { font-family: var(--font-display); font-weight: 500; font-size: 18px; letter-spacing: -.01em; }
+.brand span { color: var(--text-2); font-weight: 400; }
+.nav nav { display: flex; gap: var(--s-6); margin-right: auto; }
+.nav nav a { color: var(--text-2); text-decoration: none; font-size: 14px; }
+.nav nav a:hover { color: var(--text); }
+.lang { display: flex; align-items: center; gap: 2px; font-family: var(--font-mono); font-size: 13px; flex: none; }
+.lang button { background: none; border: 0; padding: 2px 6px; border-radius: var(--r-xs); font: inherit; color: var(--text-3); cursor: pointer; }
+.lang button[aria-pressed="true"] { color: var(--text); background: var(--bg-raised); }
+
+/* ---------- pulsanti ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  height: 44px; padding-inline: var(--s-6); border-radius: var(--r-sm);
+  font-family: var(--font-sans); font-weight: 500; font-size: 16px;
+  border: 1px solid transparent; text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease), color 120ms var(--ease);
+}
+.btn.sm { height: 36px; padding-inline: var(--s-4); font-size: 14px; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.secondary { border-color: var(--border-strong); color: var(--text); }
+.btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- fondale ---------- */
+.grid-bg { position: relative; overflow: hidden; }
+.grid-bg::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  -webkit-mask-image: radial-gradient(90% 120% at 50% 0%, #000 12%, transparent 68%);
+  mask-image: radial-gradient(90% 120% at 50% 0%, #000 12%, transparent 68%);
+}
+
+/* ---------- hero ---------- */
+.hero { padding-block: var(--s-16) var(--s-16); position: relative; }
+.hero .wrap { position: relative; }
+.hero h1 {
+  font-size: clamp(2.5rem, 6.2vw, 4.5rem); line-height: 1.03; letter-spacing: -.03em;
+  max-width: 18ch; margin-top: var(--s-4);
+}
+.hero .lede { font-size: 21px; line-height: 30px; max-width: 56ch; }
+.actions { display: flex; gap: var(--s-3); flex-wrap: wrap; margin-top: var(--s-8); }
+
+/* ---------- il tabellone vivo ---------- */
+.board {
+  margin-top: var(--s-12); border: 1px solid var(--border-strong); border-radius: var(--r-lg);
+  background: #05070d; padding: var(--s-6); overflow: hidden; position: relative;
+}
+.board-grid {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s-6); align-items: center;
+}
+.team { min-width: 0; }
+.team .nm {
+  font-family: var(--font-display); font-weight: 500; font-size: clamp(14px, 2.4vw, 22px);
+  letter-spacing: .08em; text-transform: uppercase; color: var(--text-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.team .pts {
+  font-family: var(--font-mono); font-weight: 700; font-size: clamp(56px, 13vw, 128px);
+  line-height: .92; letter-spacing: -.02em; color: #fff;
+}
+.team.guest { text-align: right; }
+.meta { display: flex; gap: var(--s-4); font-family: var(--font-mono); font-size: 12px; color: var(--text-3); }
+.team.guest .meta { justify-content: flex-end; }
+.meta b { color: var(--standby); font-weight: 500; }
+.centre { text-align: center; min-width: 0; }
+.per { font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; color: var(--text-3); text-transform: uppercase; }
+.clock {
+  font-family: var(--font-mono); font-weight: 700; font-size: clamp(34px, 7vw, 64px);
+  line-height: 1.05; color: var(--q-amber); letter-spacing: .02em;
+}
+.shot {
+  margin-top: var(--s-2); display: inline-flex; align-items: baseline; gap: var(--s-2);
+  border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 4px 10px;
+}
+.shot span { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+.shot b { font-family: var(--font-mono); font-weight: 700; font-size: 26px; color: #fff; }
+.shot.low { border-color: var(--alert); }
+.shot.low b { color: var(--alert); }
+.board-foot {
+  margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid #1a2438;
+  display: flex; gap: var(--s-4); flex-wrap: wrap; align-items: center;
+  font-size: 12px; color: var(--text-3); font-family: var(--font-mono);
+}
+.board-foot .sep { color: #1a2438; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* ---------- impaginato ---------- */
+.split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 9fr); gap: var(--s-16); align-items: start; }
+.split.flip { grid-template-columns: minmax(0, 9fr) minmax(0, 7fr); }
+.split > * { min-width: 0; }
+.notes { display: grid; gap: var(--s-4); margin-top: var(--s-8); }
+.note { display: grid; grid-template-columns: 14px 1fr; gap: var(--s-3); align-items: start; }
+.note svg { width: 11px; height: 11px; margin-top: 8px; fill: var(--accent); }
+.note p { font-size: 15px; line-height: 24px; color: var(--text-2); }
+.note p b { color: var(--text); font-weight: 600; }
+.cols3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: var(--s-8); margin-top: var(--s-8); }
+
+/* ---------- schede tabellone ---------- */
+.packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--s-4); margin-top: var(--s-8); }
+.pack { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; background: var(--bg-panel); min-width: 0; }
+.shot16 { aspect-ratio: 16 / 9; max-width: 100%; position: relative; display: grid; place-content: center; justify-items: center; gap: 4px; }
+.shot16 .tm { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+.shot16 .sc { font-family: var(--font-mono); font-weight: 700; font-size: clamp(26px, 5vw, 40px); line-height: 1; }
+.shot16 .ck { font-family: var(--font-mono); font-size: 13px; letter-spacing: .08em; }
+.p-classic { background: #0d0f12; }
+.p-classic .sc { color: var(--q-amber); text-shadow: 0 0 10px rgba(239,159,39,.35); }
+.p-classic .tm, .p-classic .ck { color: #8a6a2a; }
+.p-neon { background: radial-gradient(90% 130% at 50% 110%, #15325c 0%, #05070d 72%); }
+.p-neon .sc { color: #fff; text-shadow: 0 0 10px var(--q-blue), 0 0 26px var(--q-blue); }
+.p-neon .tm, .p-neon .ck { color: #7fb4ea; }
+.p-street { background: #23262b; }
+.p-street .sc { color: #f2f0e6; transform: rotate(-1.2deg); }
+.p-street .tm { color: var(--q-green); }
+.p-street .ck { color: var(--q-coral); }
+.p-frost { background: linear-gradient(180deg, #0a2740 0%, #09131f 100%); }
+.p-frost .sc { color: #dff2ff; text-shadow: 0 0 14px rgba(140,210,255,.5); }
+.p-frost .tm, .p-frost .ck { color: #8fc6e8; }
+.pack .body { padding: var(--s-4); display: grid; gap: 6px; }
+.pack .body .top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+.pack h3 { font-size: 17px; line-height: 24px; letter-spacing: 0; }
+.pack .ent { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+.pack p { font-size: 13px; line-height: 19px; color: var(--text-2); }
+
+/* ---------- chip ---------- */
+.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--s-3); margin-top: var(--s-8); }
+.chip { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-card); padding: var(--s-4); display: grid; gap: var(--s-1); min-width: 0; }
+.chip .top { display: flex; align-items: center; gap: var(--s-2); }
+.chip b { font-size: 15px; font-weight: 600; }
+.chip .proto { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+.chip p { font-size: 13px; line-height: 19px; color: var(--text-2); }
+
+/* ---------- porte ---------- */
+.ports { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: var(--s-8); }
+.ports th {
+  text-align: left; background: var(--bg-raised); color: var(--text-2); font-size: 11px;
+  font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: var(--s-3) var(--s-4); white-space: nowrap;
+}
+.ports td { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border); }
+.ports tr:last-child td { border-bottom: 0; }
+.ports td.p { font-family: var(--font-mono); white-space: nowrap; }
+.tablebox { border: 1px solid var(--border); border-radius: var(--r-md); overflow-x: auto; background: var(--bg-panel); }
+
+/* ---------- piani ---------- */
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s-4); margin-top: var(--s-8); }
+.plan {
+  position: relative; border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--bg-card); padding: var(--s-6); padding-left: calc(var(--s-6) + 3px); min-width: 0;
+}
+.plan::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: var(--r-md) 0 0 var(--r-md); background: var(--rail); }
+.plan code { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); letter-spacing: .02em; }
+.plan h3 { font-size: 18px; line-height: 26px; letter-spacing: 0; margin-top: var(--s-2); }
+.plan p { font-size: 14px; line-height: 21px; color: var(--text-2); margin-top: var(--s-2); }
+
+/* ---------- specifiche ---------- */
+.specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: var(--s-8);
+  border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+.spec { padding: var(--s-4) var(--s-6); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); min-width: 0; }
+.spec dt { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.spec dd { margin: var(--s-1) 0 0; font-family: var(--font-mono); font-size: 14px; }
+
+/* ---------- chiusura e piè ---------- */
+.close { text-align: center; }
+.close h2 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.04; letter-spacing: -.025em; max-width: 20ch; margin-inline: auto; }
+.close .lede { margin-inline: auto; text-align: center; }
+.close .actions { justify-content: center; }
+
+footer { background: var(--bg-panel); border-top: 1px solid var(--border); }
+.quartet { height: 3px; display: grid; grid-template-columns: repeat(4, 1fr); }
+footer .colsf { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--s-8); padding-block: var(--s-16) var(--s-8); }
+footer h4 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text); margin: 0 0 var(--s-3); }
+footer a { display: block; color: var(--text-2); text-decoration: none; font-size: 14px; padding-block: 3px; }
+footer a:hover { color: var(--text); }
+footer .legal { border-top: 1px solid var(--border); padding-block: var(--s-4) var(--s-16); font-size: 12px; color: var(--text-3); }
+
+@media (max-width: 900px) {
+  :root { --s-24: 64px; }
+  .nav nav { display: none; }
+  .h2 { font-size: 32px; line-height: 36px; }
+  .split, .split.flip { grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+  footer .colsf { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .nav .bar { gap: var(--s-3); }
+  .brand span { display: none; }
+  .nav .btn { padding-inline: var(--s-3); }
+  .hero .lede { font-size: 18px; line-height: 27px; }
+  .board { padding: var(--s-4); }
+  .board-grid { grid-template-columns: 1fr auto; row-gap: var(--s-4); }
+  .centre { grid-column: 1 / -1; order: 3; }
+  .team.guest { text-align: right; }
+  .ports { min-width: 420px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 100 100">
+    <path d="M50 8 Q56 44 92 50 Q56 56 50 92 Q44 56 8 50 Q44 44 50 8 Z"/>
+  </symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap-wide bar">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <g fill="none" stroke-width="7.5" stroke-linecap="round">
+          <path d="M79.231 56.749 A30 30 0 0 1 56.749 79.231" stroke="#378ADD"/>
+          <path d="M43.251 79.231 A30 30 0 0 1 20.769 56.749" stroke="#1D9E75"/>
+          <path d="M20.769 43.251 A30 30 0 0 1 43.251 20.769" stroke="#EF9F27"/>
+          <path d="M56.749 20.769 A30 30 0 0 1 79.231 43.251" stroke="#D85A30"/>
+        </g>
+        <path d="M50 8 Q56 44 92 50 Q56 56 50 92 Q44 56 8 50 Q44 44 50 8 Z" fill="#FFFFFF"/>
+      </svg>
+      <b>Tornova <span>Basket Scoreboard</span></b>
+    </a>
+    <nav>
+      <a href="#tabelloni" data-it="Tabelloni" data-en="Scoreboards">Tabelloni</a>
+      <a href="#console" data-it="Console" data-en="Consoles">Console</a>
+      <a href="#campo" data-it="Intorno al campo" data-en="Around the court">Intorno al campo</a>
+      <a href="#regia" data-it="Regia e streaming" data-en="Production">Regia e streaming</a>
+      <a href="#piani" data-it="Piani" data-en="Plans">Piani</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Lingua / Language">
+      <button type="button" id="lang-it" aria-pressed="true">IT</button>
+      <span aria-hidden="true">/</span>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </div>
+    <a class="btn sm primary" href="#prova" data-it="Scarica la prova" data-en="Download the trial">Scarica la prova</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============================ HERO ============================ -->
+  <section class="hero grid-bg">
+    <div class="wrap">
+      <p class="eyebrow">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span data-it="Tabellone e cronometro per la pallacanestro · Windows" data-en="Scoreboard and timing for basketball · Windows">Tabellone e cronometro per la pallacanestro · Windows</span>
+        <span style="color: var(--text-3)" data-it="· già Flima Timing and Show" data-en="· formerly Flima Timing and Show">· già Flima Timing and Show</span>
+      </p>
+      <h1 data-it="Il tavolo della giuria, su un PC e su tre schermi."
+          data-en="The scorer's table, on one PC and three screens.">Il tavolo della giuria, su un PC e su tre schermi.</h1>
+      <p class="lede"
+         data-it="Tabellone principale, secondo tabellone e shot clock dedicato, comandati dal tavolo, dalla console che hai già o dal telefono di un arbitro. I tabelloni sono pagine web: li cambi come cambi maglia."
+         data-en="Main scoreboard, second display and a dedicated shot clock, driven from the table, from the console you already own, or from a referee's phone. The scoreboards are web pages: you change them like you change a jersey.">
+        Tabellone principale, secondo tabellone e shot clock dedicato, comandati dal tavolo, dalla console che hai già o dal telefono di un arbitro. I tabelloni sono pagine web: li cambi come cambi maglia.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="#prova" data-it="Scarica la prova" data-en="Download the trial">Scarica la prova</a>
+        <a class="btn secondary" href="#tabelloni" data-it="Guarda i tabelloni" data-en="See the scoreboards">Guarda i tabelloni</a>
+      </div>
+
+      <!-- il tabellone, vivo -->
+      <div class="board" role="img" aria-label="Tabellone di esempio: Virtus 78, Olimpia 65, terzo quarto">
+        <div class="board-grid">
+          <div class="team">
+            <div class="nm">Virtus</div>
+            <div class="pts" id="ptsHome">78</div>
+            <div class="meta"><span data-it="Falli" data-en="Fouls">Falli</span> <b>3</b><span class="sep">·</span><span data-it="Timeout" data-en="Timeouts">Timeout</span> <b>2</b></div>
+          </div>
+          <div class="centre">
+            <div class="per" data-it="3° quarto" data-en="3rd quarter">3° quarto</div>
+            <div class="clock" id="clock">08:24</div>
+            <div class="shot" id="shotBox">
+              <span data-it="Shot" data-en="Shot">Shot</span><b id="shot">18</b>
+            </div>
+          </div>
+          <div class="team guest">
+            <div class="nm">Olimpia</div>
+            <div class="pts" id="ptsGuest">65</div>
+            <div class="meta"><span data-it="Falli" data-en="Fouls">Falli</span> <b>4</b><span class="sep">·</span><span data-it="Timeout" data-en="Timeouts">Timeout</span> <b>1</b></div>
+          </div>
+        </div>
+        <div class="board-foot">
+          <span><span class="dot" style="background: var(--live)"></span>
+            <span data-it="Console Favero collegata" data-en="Favero console connected">Console Favero collegata</span></span>
+          <span class="sep">·</span>
+          <span data-it="Tabellone: Neon Future" data-en="Scoreboard: Neon Future">Tabellone: Neon Future</span>
+          <span class="sep">·</span>
+          <span>:9198 ws</span>
+          <span class="sep">·</span>
+          <span data-it="Export JSON attivo" data-en="JSON export on">Export JSON attivo</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== TABELLONI ========================== -->
+  <section class="band" id="tabelloni">
+    <div class="wrap">
+      <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+        <span data-it="Tabelloni" data-en="Scoreboards">Tabelloni</span></p>
+      <h2 class="h2" data-it="Il tabellone è una pagina web, e questo cambia tutto"
+          data-en="The scoreboard is a web page, and that changes everything">Il tabellone è una pagina web, e questo cambia tutto</h2>
+      <p class="lede"
+         data-it="Ogni tabellone è un pacchetto firmato con quattro pagine a 1920 × 1080: lo score completo con i roster, quello senza nomi con numeri di maglia e falli, quello con un'area video libera di 1280 × 720 e l'evento giocatore su fondo trasparente. Si installa dall'app, senza aggiornare il programma."
+         data-en="Each scoreboard is a signed package with four 1920 × 1080 pages: the full score with rosters, the one without names showing jersey numbers and fouls, the one with a free 1280 × 720 video area, and the player event on a transparent background. It installs from the app, with no program update.">
+        Ogni tabellone è un pacchetto firmato con quattro pagine a 1920 × 1080: lo score completo con i roster, quello senza nomi con numeri di maglia e falli, quello con un'area video libera di 1280 × 720 e l'evento giocatore su fondo trasparente. Si installa dall'app, senza aggiornare il programma.
+      </p>
+
+      <div class="packs">
+        <article class="pack">
+          <div class="shot16 p-classic"><div class="tm">Virtus — Olimpia</div><div class="sc">78 : 65</div><div class="ck">08:24</div></div>
+          <div class="body">
+            <div class="top"><h3>Classic Arena</h3></div>
+            <p data-it="Display a sette segmenti, Archivo Narrow: il tabellone di sempre." data-en="Seven-segment display, Archivo Narrow: the scoreboard you know.">Display a sette segmenti, Archivo Narrow: il tabellone di sempre.</p>
+            <code class="ent">BOARD_CLASSIC_ARENA</code>
+          </div>
+        </article>
+        <article class="pack">
+          <div class="shot16 p-neon"><div class="tm">Virtus — Olimpia</div><div class="sc">78 : 65</div><div class="ck">08:24</div></div>
+          <div class="body">
+            <div class="top"><h3>Neon Future</h3></div>
+            <p data-it="Cifre luminose, griglia prospettica animata, scanline." data-en="Glowing digits, animated perspective grid, scanlines.">Cifre luminose, griglia prospettica animata, scanline.</p>
+            <code class="ent">BOARD_NEON_FUTURE</code>
+          </div>
+        </article>
+        <article class="pack">
+          <div class="shot16 p-street"><div class="tm">Virtus — Olimpia</div><div class="sc">78 : 65</div><div class="ck">08:24</div></div>
+          <div class="body">
+            <div class="top"><h3>Street Playground</h3></div>
+            <p data-it="Asfalto, vernice e graffiti, per i tornei estivi." data-en="Asphalt, paint and graffiti, for summer tournaments.">Asfalto, vernice e graffiti, per i tornei estivi.</p>
+            <code class="ent">BOARD_STREET_PLAYGROUND</code>
+          </div>
+        </article>
+        <article class="pack">
+          <div class="shot16 p-frost"><div class="tm">Virtus — Olimpia</div><div class="sc">78 : 65</div><div class="ck">08:24</div></div>
+          <div class="body">
+            <div class="top"><h3>Christmas Frost</h3></div>
+            <p data-it="Natale di ghiaccio, con l'aurora boreale." data-en="An icy Christmas, with the northern lights.">Natale di ghiaccio, con l'aurora boreale.</p>
+            <code class="ent">BOARD_CHRISTMAS_FROST</code>
+          </div>
+        </article>
+      </div>
+
+      <div class="notes" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); display: grid; gap: var(--s-6); margin-top: var(--s-8)">
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>Sette tabelloni in catalogo</b>, più quelli su misura col nome e i colori del club. Ogni pacchetto porta con sé i suoi font e le sue immagini."
+             data-en="<b>Seven scoreboards in the catalogue</b>, plus bespoke ones with the club's name and colours. Each package carries its own fonts and images."><b>Sette tabelloni in catalogo</b>, più quelli su misura col nome e i colori del club. Ogni pacchetto porta con sé i suoi font e le sue immagini.</p></div>
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>Si scaricano da soli.</b> Dopo l'acquisto l'app chiede al server delle licenze quali tabelloni può vedere e li installa al primo avvio utile."
+             data-en="<b>They download themselves.</b> After you buy, the app asks the licence server which scoreboards it may see and installs them at the next start."><b>Si scaricano da soli.</b> Dopo l'acquisto l'app chiede al server delle licenze quali tabelloni può vedere e li installa al primo avvio utile.</p></div>
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>Colori, loghi e scritte si cambiano dall'app</b> e restano fuori dal pacchetto: sopravvivono agli aggiornamenti del tabellone."
+             data-en="<b>Colours, logos and wording change from the app</b> and live outside the package: they survive the scoreboard's own updates."><b>Colori, loghi e scritte si cambiano dall'app</b> e restano fuori dal pacchetto: sopravvivono agli aggiornamenti del tabellone.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== CONSOLE =========================== -->
+  <section class="band" id="console">
+    <div class="wrap">
+      <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+        <span data-it="Console" data-en="Consoles">Console</span></p>
+      <h2 class="h2" data-it="La console che avete in palestra va benissimo"
+          data-en="The console already in your gym is fine">La console che avete in palestra va benissimo</h2>
+      <p class="lede"
+         data-it="L'app si mette in ascolto della consolle del tavolo, via porta seriale o via rete, e prende i dati della partita. Scegli quali: punteggio, cronometro, falli, periodo. Se serve, rigira gli stessi messaggi a un altro indirizzo IP, per chi sta a valle."
+         data-en="The app listens to the table console, over serial or over the network, and takes the game data. You choose which: score, clock, fouls, period. If needed, it forwards the same messages to another IP address for whoever is downstream.">
+        L'app si mette in ascolto della consolle del tavolo, via porta seriale o via rete, e prende i dati della partita. Scegli quali: punteggio, cronometro, falli, periodo. Se serve, rigira gli stessi messaggi a un altro indirizzo IP, per chi sta a valle.
+      </p>
+
+      <div class="chips">
+        <div class="chip">
+          <div class="top"><span class="dot" style="background: var(--live)"></span><b>Favero Console-700</b></div>
+          <p class="proto">RS-232 · TCP</p>
+          <p data-it="Porta, baud, bit di dati e parità configurabili; stato del collegamento sempre a schermo."
+             data-en="Port, baud, data bits and parity all configurable; connection state always on screen.">Porta, baud, bit di dati e parità configurabili; stato del collegamento sempre a schermo.</p>
+        </div>
+        <div class="chip">
+          <div class="top"><span class="dot" style="background: var(--live)"></span><b>Bertelè</b></div>
+          <p class="proto">RS-232 · TCP</p>
+          <p data-it="Con handshake e scelta di quali dati sincronizzare dalla consolle."
+             data-en="With handshake and a choice of which data to sync from the console.">Con handshake e scelta di quali dati sincronizzare dalla consolle.</p>
+        </div>
+        <div class="chip">
+          <div class="top"><span class="dot" style="background: var(--live)"></span><b>Elvas</b></div>
+          <p class="proto">RS-232 · TCP</p>
+          <p data-it="Protocollo TCP Elvas con indirizzo della consolle e funzioni avanzate."
+             data-en="Elvas TCP protocol with the console's address and advanced features.">Protocollo TCP Elvas con indirizzo della consolle e funzioni avanzate.</p>
+        </div>
+        <div class="chip">
+          <div class="top"><span class="dot" style="background: var(--standby)"></span>
+            <b data-it="Console USB Tornova" data-en="Tornova USB console">Console USB Tornova</b></div>
+          <p class="proto" data-it="USB · trova il PC da sola in rete" data-en="USB · finds the PC on the network">USB · trova il PC da sola in rete</p>
+          <p data-it="La nostra consolle, con l'applicazione che la collega al tabellone anche da un altro PC."
+             data-en="Our own console, with the companion app that links it to the scoreboard even from another PC.">La nostra consolle, con l'applicazione che la collega al tabellone anche da un altro PC.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== INTORNO AL CAMPO ===================== -->
+  <section class="band" id="campo">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+          <span data-it="Intorno al campo" data-en="Around the court">Intorno al campo</span></p>
+        <h2 class="h2" data-it="Sirene, luci e tutto quello che deve suonare al momento giusto"
+            data-en="Sirens, lights and everything that has to fire at the right moment">Sirene, luci e tutto quello che deve suonare al momento giusto</h2>
+        <p class="lede"
+           data-it="Il tabellone non è solo quello che si vede. L'app comanda due sirene fisiche su relè di rete con il loro ritardo in millisecondi, le luci di fine periodo e di fine possesso, e può lanciare un file su un evento qualsiasi."
+           data-en="A scoreboard isn't only what you see. The app drives two physical sirens on network relays with their own delay in milliseconds, the end-of-period and shot-clock lights, and can fire a file on any event.">
+          Il tabellone non è solo quello che si vede. L'app comanda due sirene fisiche su relè di rete con il loro ritardo in millisecondi, le luci di fine periodo e di fine possesso, e può lanciare un file su un evento qualsiasi.
+        </p>
+        <div class="notes">
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Sirene fisiche.</b> Due dispositivi, indirizzo IP, uscita 1 o 2 del relè e ritardo regolabile. Si provano dall'app, prima della partita."
+               data-en="<b>Physical sirens.</b> Two devices, an IP address, relay output 1 or 2 and an adjustable delay. You test them from the app, before the game."><b>Sirene fisiche.</b> Due dispositivi, indirizzo IP, uscita 1 o 2 del relè e ritardo regolabile. Si provano dall'app, prima della partita.</p></div>
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Stop lamp.</b> Due canali su relè, con OSC verso host e porta: si accendono sul canestro da 1 o da 3 punti, sul cambio giocatore, su quello che scegli."
+               data-en="<b>Stop lamp.</b> Two relay channels, with OSC to a host and port: they fire on a 1- or 3-point basket, on a substitution, on whatever you choose."><b>Stop lamp.</b> Due canali su relè, con OSC verso host e porta: si accendono sul canestro da 1 o da 3 punti, sul cambio giocatore, su quello che scegli.</p></div>
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Trigger.</b> Un file eseguito sull'evento: canestro da 1, da 3, tiro libero, squadra di casa o ospite, più tre trigger liberi da descrivere come vuoi."
+               data-en="<b>Triggers.</b> A file run on an event: a 1-point or 3-point basket, a free throw, home or guest team, plus three free triggers you describe yourself."><b>Trigger.</b> Un file eseguito sull'evento: canestro da 1, da 3, tiro libero, squadra di casa o ospite, più tre trigger liberi da descrivere come vuoi.</p></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="tablebox">
+          <table class="ports">
+            <thead><tr>
+              <th data-it="Evento" data-en="Event">Evento</th>
+              <th data-it="Cosa scatta" data-en="What fires">Cosa scatta</th>
+              <th class="p" data-it="Ritardo" data-en="Delay">Ritardo</th>
+            </tr></thead>
+            <tbody>
+              <tr><td data-it="Fine periodo" data-en="End of period">Fine periodo</td><td data-it="Sirena 1 · relè 0" data-en="Siren 1 · relay 0">Sirena 1 · relè 0</td><td class="p">0 ms</td></tr>
+              <tr><td data-it="Fine possesso" data-en="Shot clock expired">Fine possesso</td><td data-it="Sirena 2 · relè 1" data-en="Siren 2 · relay 1">Sirena 2 · relè 1</td><td class="p">0 ms</td></tr>
+              <tr><td data-it="Canestro da 3, casa" data-en="3-point basket, home">Canestro da 3, casa</td><td data-it="Stop lamp · canale 1 + OSC" data-en="Stop lamp · channel 1 + OSC">Stop lamp · canale 1 + OSC</td><td class="p">120 ms</td></tr>
+              <tr><td data-it="Cambio giocatore" data-en="Substitution">Cambio giocatore</td><td data-it="Stop lamp · canale 2" data-en="Stop lamp · channel 2">Stop lamp · canale 2</td><td class="p">0 ms</td></tr>
+              <tr><td data-it="Tiro libero segnato" data-en="Free throw scored">Tiro libero segnato</td><td data-it="Trigger · file audio" data-en="Trigger · audio file">Trigger · file audio</td><td class="p">60 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lede" style="font-size: 14px; margin-top: var(--s-4)"
+           data-it="Esempio di configurazione: ogni riga si compone nelle impostazioni, senza scrivere codice."
+           data-en="An example configuration: every row is set up in the settings, with no code to write.">
+          Esempio di configurazione: ogni riga si compone nelle impostazioni, senza scrivere codice.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== REGIA E STREAMING ====================== -->
+  <section class="band" id="regia">
+    <div class="wrap">
+      <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+        <span data-it="Regia e streaming" data-en="Production and streaming">Regia e streaming</span></p>
+      <h2 class="h2" data-it="Chi fa la diretta prende quello che gli serve, da solo"
+          data-en="Whoever runs the stream takes what they need, on their own">Chi fa la diretta prende quello che gli serve, da solo</h2>
+      <p class="lede"
+         data-it="Ogni pagina del tabellone ha il suo indirizzo: si copia e si incolla in OBS o in vMix come sorgente browser, con il fondo trasparente dove serve. Chi ha una grafica sua prende i dati grezzi dal WebSocket o dall'export, in JSON su file o via TCP."
+         data-en="Every scoreboard page has its own address: copy it and paste it into OBS or vMix as a browser source, with a transparent background where needed. If you have your own graphics, take the raw data from the WebSocket or the export, as JSON on disk or over TCP.">
+        Ogni pagina del tabellone ha il suo indirizzo: si copia e si incolla in OBS o in vMix come sorgente browser, con il fondo trasparente dove serve. Chi ha una grafica sua prende i dati grezzi dal WebSocket o dall'export, in JSON su file o via TCP.
+      </p>
+
+      <div class="tablebox" style="margin-top: var(--s-8)">
+        <table class="ports">
+          <thead><tr>
+            <th data-it="Porta" data-en="Port">Porta</th>
+            <th data-it="Cosa serve" data-en="What it serves">Cosa serve</th>
+            <th data-it="Chi la usa" data-en="Who uses it">Chi la usa</th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="p">9196</td><td data-it="API REST con lo stato della partita" data-en="REST API with the game state">API REST con lo stato della partita</td><td data-it="grafiche su misura, stato iniziale" data-en="custom graphics, initial state">grafiche su misura, stato iniziale</td></tr>
+            <tr><td class="p">9198</td><td data-it="WebSocket con gli eventi, in tempo reale" data-en="WebSocket with live events">WebSocket con gli eventi, in tempo reale</td><td data-it="tabelloni e overlay" data-en="scoreboards and overlays">tabelloni e overlay</td></tr>
+            <tr><td class="p">9200</td><td data-it="le pagine dei tabelloni installati" data-en="the installed scoreboard pages">le pagine dei tabelloni installati</td><td>OBS · vMix</td></tr>
+            <tr><td class="p">9201</td><td data-it="loghi, foto e video caricati" data-en="uploaded logos, photos and video">loghi, foto e video caricati</td><td data-it="le pagine dei tabelloni" data-en="the scoreboard pages">le pagine dei tabelloni</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cols3">
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>Evento giocatore</b> su fondo trasparente, con foto o video: canestro, fallo, quinto fallo. Entra e esce da solo, sopra la ripresa."
+             data-en="<b>Player event</b> on a transparent background, with a photo or a video: basket, foul, fifth foul. It comes and goes on its own, over the camera feed."><b>Evento giocatore</b> su fondo trasparente, con foto o video: canestro, fallo, quinto fallo. Entra e esce da solo, sopra la ripresa.</p></div>
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>Area video di 1280 × 720</b> dentro il tabellone: la pagina lascia il buco, la regia ci manda quello che vuole."
+             data-en="<b>A 1280 × 720 video area</b> inside the scoreboard: the page leaves the hole, the gallery fills it with whatever it likes."><b>Area video di 1280 × 720</b> dentro il tabellone: la pagina lascia il buco, la regia ci manda quello che vuole.</p></div>
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>Export dei dati</b> su file JSON o via TCP verso un indirizzo, con la possibilità di scambiare casa e ospiti per chi sta dall'altra parte del campo."
+             data-en="<b>Data export</b> to a JSON file or over TCP to an address, with the option to swap home and guest for whoever sits on the other side of the court."><b>Export dei dati</b> su file JSON o via TCP verso un indirizzo, con la possibilità di scambiare casa e ospiti per chi sta dall'altra parte del campo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== TAVOLO E TELEFONO ====================== -->
+  <section class="band">
+    <div class="wrap split flip">
+      <div>
+        <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+          <span data-it="Il tavolo" data-en="The table">Il tavolo</span></p>
+        <h2 class="h2" data-it="Tre schermi, e chi segna può stare dove vuole"
+            data-en="Three screens, and the scorer can sit anywhere">Tre schermi, e chi segna può stare dove vuole</h2>
+        <p class="lede"
+           data-it="Tabellone principale, secondo tabellone per la tribuna opposta e una finestra dedicata allo shot clock, ognuno sul suo schermo e con le squadre invertite se serve. Il controllo remoto apre la stessa pulsantiera nel browser di un telefono o di un tablet, protetta da un PIN da 4 a 32 caratteri."
+           data-en="A main scoreboard, a second display for the opposite stand and a dedicated shot clock window, each on its own screen and with the teams swapped if needed. Remote control opens the same control panel in a phone or tablet browser, protected by a 4- to 32-character PIN.">
+          Tabellone principale, secondo tabellone per la tribuna opposta e una finestra dedicata allo shot clock, ognuno sul suo schermo e con le squadre invertite se serve. Il controllo remoto apre la stessa pulsantiera nel browser di un telefono o di un tablet, protetta da un PIN da 4 a 32 caratteri.
+        </p>
+        <div class="notes">
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Roster e falli dei giocatori</b>, foto dei giocatori, anagrafica delle squadre che resta da una partita all'altra."
+               data-en="<b>Rosters and player fouls</b>, player photos, and a team registry that carries from one game to the next."><b>Roster e falli dei giocatori</b>, foto dei giocatori, anagrafica delle squadre che resta da una partita all'altra.</p></div>
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Regole di gara configurabili</b> per tipo di partita, con il modello FIBA e il tracciamento avanzato dei tiri."
+               data-en="<b>Game rules configurable</b> per game type, with the FIBA model and advanced shot tracking."><b>Regole di gara configurabili</b> per tipo di partita, con il modello FIBA e il tracciamento avanzato dei tiri.</p></div>
+        </div>
+      </div>
+      <div>
+        <div class="specs" style="margin-top: 0">
+          <div class="spec"><dt data-it="Schermo 1" data-en="Screen 1">Schermo 1</dt><dd data-it="tabellone principale" data-en="main scoreboard">tabellone principale</dd></div>
+          <div class="spec"><dt data-it="Schermo 2" data-en="Screen 2">Schermo 2</dt><dd data-it="tribuna opposta" data-en="opposite stand">tribuna opposta</dd></div>
+          <div class="spec"><dt data-it="Schermo 3" data-en="Screen 3">Schermo 3</dt><dd>shot clock</dd></div>
+          <div class="spec"><dt data-it="Browser" data-en="Browser">Browser</dt><dd data-it="controllo remoto + PIN" data-en="remote control + PIN">controllo remoto + PIN</dd></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ PIANI ============================ -->
+  <section class="band" id="piani">
+    <div class="wrap">
+      <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+        <span data-it="Piani" data-en="Plans">Piani</span></p>
+      <h2 class="h2" data-it="Si parte dal tabellone, il resto si aggiunge quando serve"
+          data-en="You start with the scoreboard and add the rest when you need it">Si parte dal tabellone, il resto si aggiunge quando serve</h2>
+      <p class="lede"
+         data-it="La licenza vale un anno e si attiva sul PC del tavolo. Le funzioni si aggiungono alla licenza che hai già: non si reinstalla niente e la chiave resta la stessa."
+         data-en="The licence lasts a year and is activated on the scorer's PC. Features are added to the licence you already have: nothing is reinstalled and the key stays the same.">
+        La licenza vale un anno e si attiva sul PC del tavolo. Le funzioni si aggiungono alla licenza che hai già: non si reinstalla niente e la chiave resta la stessa.
+      </p>
+
+      <div class="plans">
+        <div class="plan" style="--rail: var(--q-blue)">
+          <code>BASIC_GAME_MANAGEMENT</code>
+          <h3 data-it="Partita" data-en="Game">Partita</h3>
+          <p data-it="Punteggio, cronometro, periodo, shot clock, falli di squadra, timeout, le tre finestre e le console del tavolo."
+             data-en="Score, clock, period, shot clock, team fouls, timeouts, the three windows and the table consoles.">Punteggio, cronometro, periodo, shot clock, falli di squadra, timeout, le tre finestre e le console del tavolo.</p>
+        </div>
+        <div class="plan" style="--rail: var(--q-amber)">
+          <code>ADVANCED_GAME_MANAGEMENT</code>
+          <h3 data-it="Partita avanzata" data-en="Advanced game">Partita avanzata</h3>
+          <p data-it="Roster e falli dei giocatori, eventi giocatore, tabelloni custom, stop lamp e OSC."
+             data-en="Rosters and player fouls, player events, custom scoreboards, stop lamp and OSC.">Roster e falli dei giocatori, eventi giocatore, tabelloni custom, stop lamp e OSC.</p>
+        </div>
+        <div class="plan" style="--rail: var(--q-green)">
+          <code>REAL_TIME_DATA_EXPORT</code>
+          <h3 data-it="Export dati" data-en="Data export">Export dati</h3>
+          <p data-it="Lo stato della partita su file JSON o via TCP, per le grafiche della regia e per i sistemi di federazione."
+             data-en="The game state to a JSON file or over TCP, for gallery graphics and federation systems.">Lo stato della partita su file JSON o via TCP, per le grafiche della regia e per i sistemi di federazione.</p>
+        </div>
+        <div class="plan" style="--rail: var(--q-coral)">
+          <code>REMOTE_CONTROL</code>
+          <h3 data-it="Controllo remoto" data-en="Remote control">Controllo remoto</h3>
+          <p data-it="La pulsantiera nel browser di telefono e tablet, con PIN, e le sirene comandate dall'app."
+             data-en="The control panel in a phone or tablet browser, with a PIN, and the sirens driven by the app.">La pulsantiera nel browser di telefono e tablet, con PIN, e le sirene comandate dall'app.</p>
+        </div>
+      </div>
+      <p class="lede" style="font-size: 14px; margin-top: var(--s-6)"
+         data-it="I prezzi stanno nello shop, perché cambiano senza toccare il programma."
+         data-en="Prices live in the shop, because they change without touching the program.">
+        I prezzi stanno nello shop, perché cambiano senza toccare il programma.
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================== CHIUSURA ========================== -->
+  <section class="band close" id="prova">
+    <div class="wrap">
+      <h2 class="h2" data-it="Montalo su un tavolo vero, con la vostra console"
+          data-en="Set it up on a real table, with your own console">Montalo su un tavolo vero, con la vostra console</h2>
+      <p class="lede"
+         data-it="Scarica l'app, collega la consolle che avete e fai girare un primo tempo di prova. Se il collegamento con la vostra consolle non è fra quelli in elenco, scrivici: finora le abbiamo aggiunte tutte."
+         data-en="Download the app, connect the console you have and run a test half. If your console isn't on the list, write to us: so far we've added every one of them.">
+        Scarica l'app, collega la consolle che avete e fai girare un primo tempo di prova. Se il collegamento con la vostra consolle non è fra quelli in elenco, scrivici: finora le abbiamo aggiunte tutte.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="#" data-it="Scarica per Windows" data-en="Download for Windows">Scarica per Windows</a>
+        <a class="btn secondary" href="#" data-it="Vedi i tabelloni nello shop" data-en="See the scoreboards in the shop">Vedi i tabelloni nello shop</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="quartet" aria-hidden="true">
+    <span style="background: var(--q-amber)"></span><span style="background: var(--q-coral)"></span>
+    <span style="background: var(--q-green)"></span><span style="background: var(--q-blue)"></span>
+  </div>
+  <div class="wrap colsf">
+    <div>
+      <a class="brand" href="#top" style="color: var(--text)">
+        <svg viewBox="0 0 100 100" aria-hidden="true" width="26" height="26">
+          <g fill="none" stroke-width="7.5" stroke-linecap="round">
+            <path d="M79.231 56.749 A30 30 0 0 1 56.749 79.231" stroke="#378ADD"/>
+            <path d="M43.251 79.231 A30 30 0 0 1 20.769 56.749" stroke="#1D9E75"/>
+            <path d="M20.769 43.251 A30 30 0 0 1 43.251 20.769" stroke="#EF9F27"/>
+            <path d="M56.749 20.769 A30 30 0 0 1 79.231 43.251" stroke="#D85A30"/>
+          </g>
+          <path d="M50 8 Q56 44 92 50 Q56 56 50 92 Q44 56 8 50 Q44 44 50 8 Z" fill="#FFFFFF"/>
+        </svg>
+        <b>Tornova</b>
+      </a>
+      <p style="margin-top: var(--s-3); max-width: 34ch; font-size: 14px; color: var(--text-2)"
+         data-it="Software e tabelloni per eventi dal vivo. Progettati e costruiti in Italia, usati in tutto il mondo."
+         data-en="Software and scoreboards for live events. Designed and built in Italy, used all over the world.">
+        Software e tabelloni per eventi dal vivo. Progettati e costruiti in Italia, usati in tutto il mondo.
+      </p>
+    </div>
+    <div>
+      <h4 data-it="Prodotti" data-en="Products">Prodotti</h4>
+      <a href="#">LEDwall Manager</a><a href="#">Basket Scoreboard</a>
+      <a href="#" data-it="Tabelloni custom" data-en="Custom scoreboards">Tabelloni custom</a>
+      <a href="#" data-it="Console e sirene" data-en="Consoles and sirens">Console e sirene</a>
+    </div>
+    <div>
+      <h4 data-it="Assistenza" data-en="Support">Assistenza</h4>
+      <a href="#" data-it="Documentazione" data-en="Documentation">Documentazione</a>
+      <a href="#" data-it="Download" data-en="Downloads">Download</a>
+      <a href="#" data-it="Le mie licenze" data-en="My licences">Le mie licenze</a>
+      <a href="#" data-it="Contatti" data-en="Contact">Contatti</a>
+    </div>
+    <div>
+      <h4 data-it="Azienda" data-en="Company">Azienda</h4>
+      <a href="#" data-it="Chi siamo" data-en="About us">Chi siamo</a>
+      <a href="#" data-it="Il laboratorio" data-en="The workshop">Il laboratorio</a>
+      <a href="#" data-it="Condizioni di vendita" data-en="Terms of sale">Condizioni di vendita</a>
+      <a href="#">Privacy</a>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <p data-it="© 2026 Tornova · P. IVA 00000000000 · Prototipo della landing: prezzi, foto e dati societari da inserire."
+       data-en="© 2026 Tornova · VAT 00000000000 · Landing prototype: prices, photos and company details still to come.">
+      © 2026 Tornova · P. IVA 00000000000 · Prototipo della landing: prezzi, foto e dati societari da inserire.
+    </p>
+  </div>
+</footer>
+
+<script>
+// --- il tabellone dell'hero corre davvero: 24 secondi di possesso e il cronometro
+(function () {
+  var clock = document.getElementById('clock'), shot = document.getElementById('shot'),
+      box = document.getElementById('shotBox');
+  if (!clock || !shot || !box) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  var t = 504, s = 18;                       // 08:24 e 18 secondi di possesso
+  setInterval(function () {
+    t = t > 0 ? t - 1 : 504;
+    s = s > 0 ? s - 1 : 24;
+    var m = Math.floor(t / 60), q = t % 60;
+    clock.textContent = (m < 10 ? '0' : '') + m + ':' + (q < 10 ? '0' : '') + q;
+    shot.textContent = s < 10 ? '0' + s : String(s);
+    box.className = s <= 5 ? 'shot low' : 'shot';
+  }, 1000);
+})();
+
+// --- le due lingue, per vedere se il layout regge l'inglese
+(function () {
+  var it = document.getElementById('lang-it'), en = document.getElementById('lang-en');
+  function set(lang) {
+    document.documentElement.lang = lang;
+    var nodes = document.querySelectorAll('[data-' + lang + ']');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].innerHTML = nodes[i].getAttribute('data-' + lang);
+    }
+    it.setAttribute('aria-pressed', String(lang === 'it'));
+    en.setAttribute('aria-pressed', String(lang === 'en'));
+  }
+  it.addEventListener('click', function () { set('it'); });
+  en.addEventListener('click', function () { set('en'); });
+})();
+</script>

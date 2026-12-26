@@ -1,0 +1,55 @@
+.packs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--s-4);
+  margin-top: var(--s-8);
+}
+
+.pack {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-panel);
+}
+.pack:hover { border-color: var(--border-strong); }
+
+.shot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+}
+.teams { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+.score {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(26px, 5vw, 40px);
+  line-height: 1;
+}
+.clock { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.08em; }
+
+/* I quattro stili del catalogo: qui sono evocati, nello shop girano davvero. */
+.classic { background: #0d0f12; }
+.classic .score { color: var(--q-amber); text-shadow: 0 0 10px rgb(239 159 39 / 0.35); }
+.classic .teams, .classic .clock { color: #8a6a2a; }
+
+.neon { background: radial-gradient(90% 130% at 50% 110%, #15325c 0%, #05070d 72%); }
+.neon .score { color: #fff; text-shadow: 0 0 10px var(--q-blue), 0 0 26px var(--q-blue); }
+.neon .teams, .neon .clock { color: #7fb4ea; }
+
+.street { background: #23262b; }
+.street .score { color: #f2f0e6; transform: rotate(-1.2deg); }
+.street .teams { color: var(--q-green); }
+.street .clock { color: var(--q-coral); }
+
+.frost { background: linear-gradient(180deg, #0a2740 0%, #09131f 100%); }
+.frost .score { color: #dff2ff; text-shadow: 0 0 14px rgb(140 210 255 / 0.5); }
+.frost .teams, .frost .clock { color: #8fc6e8; }
+
+.body { display: grid; gap: 6px; padding: var(--s-4); }
+.name { font-size: 17px; line-height: 24px; letter-spacing: 0; }
+.text { margin: 0; font-size: 13px; line-height: 19px; color: var(--text-2); }
+.entitlement { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }

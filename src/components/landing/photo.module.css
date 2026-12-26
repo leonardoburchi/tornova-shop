@@ -1,0 +1,25 @@
+.figure { margin: 0; }
+
+.frame {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-panel);
+  line-height: 0;
+}
+
+.img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+/* La didascalia dice dove e quando: è quello che distingue una foto vera da
+   una presa da un archivio. */
+.caption {
+  margin-top: var(--s-3);
+  font-size: var(--t-sm);
+  line-height: var(--lh-sm);
+  color: var(--text-3);
+}

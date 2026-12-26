@@ -1,0 +1,46 @@
+{
+  "Shop": {
+    "metaTitle": "Shop",
+    "metaDescription": "Licenze, tabelloni custom, console, sirene e stop lamp. Spedizioni in tutto il mondo.",
+    "title": "Shop",
+    "lede": "Le licenze dei due programmi, i tabelloni da installare dall'app e l'elettronica del tavolo. Spediamo in tutto il mondo.",
+
+    "software": "Software",
+    "softwareText": "Le licenze di LEDwall Manager e Basket Scoreboard, con i piani che si aggiungono alla licenza che hai già.",
+    "boards": "Tabelloni custom",
+    "boardsText": "Pacchetti firmati che l'app scarica e installa da sola dopo l'acquisto.",
+    "hardware": "Console e sirene",
+    "hardwareText": "La consolle del tavolo, le sirene di rete e le luci. Da collegare e basta.",
+    "browse": "Sfoglia",
+    "productsOne": "{count} prodotto",
+    "productsOther": "{count} prodotti",
+
+    "softwareTitle": "Licenze",
+    "softwareLede": "La licenza vale un anno e si attiva sul PC su cui lavori. Le funzioni si aggiungono a una licenza che hai già: la chiave non cambia e non si reinstalla niente.",
+    "plans": "Piani",
+    "duration": "{months} mesi",
+    "unlocks": "Sblocca",
+
+    "boardsTitle": "Tabelloni custom",
+    "boardsLede": "Sette stili pronti, più quelli su misura col nome e i colori del club. Dopo l'acquisto il diritto va sulla tua licenza e l'app installa il tabellone al primo avvio utile.",
+    "collection": "Collezione",
+    "allCollections": "Tutte",
+
+    "hardwareTitle": "Console e sirene",
+    "hardwareLede": "L'elettronica che sta intorno al campo. Le schede tecniche e le foto arrivano con le prossime consegne.",
+
+    "priceFrom": "da",
+    "priceTbd": "Prezzo da definire",
+    "addToCart": "Aggiungi al carrello",
+    "comingSoon": "Il carrello arriva con la prossima fase",
+    "requires": "Richiede",
+    "included": "Compreso nel pacchetto",
+    "highlights": "Punti di forza",
+    "faq": "Domande frequenti",
+    "boardId": "Identificativo",
+    "entitlement": "Diritto di licenza",
+    "backToBoards": "Tutti i tabelloni",
+    "previewNote": "Qui, nel sito finito, gira il tabellone vero con i dati di esempio.",
+    "notFound": "Questo prodotto non c'è"
+  }
+}

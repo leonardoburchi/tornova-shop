@@ -1,0 +1,823 @@
+<title>LEDwall Manager</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   Tornova LEDwall Manager — landing, modo "regia".
+   Token: DESIGN.md / design/tokens.css. La landing è sempre scura per
+   scelta di progetto: è la postazione, non il banco del negozio.
+   ===================================================================== */
+:root {
+  color-scheme: dark;
+
+  --bg: #0b1526;
+  --bg-panel: #101e35;
+  --bg-card: rgba(22, 50, 92, .55);
+  --bg-raised: #16325c;
+  --border: #243a5e;
+  --border-strong: #30507e;
+
+  --text: #ffffff;
+  --text-2: #8fa0b8;
+  --text-3: #6b7a94;
+
+  --accent: #378add;
+  --accent-hover: #4e99e3;
+  --accent-weak: rgba(55, 138, 221, .16);
+
+  --live: #1d9e75;
+  --standby: #ef9f27;
+  --alert: #d85a30;
+  --on-status: #0b1526;
+
+  --q-amber: #ef9f27;
+  --q-coral: #d85a30;
+  --q-green: #1d9e75;
+  --q-blue: #378add;
+
+  --grid-line: rgba(36, 58, 94, .85);
+
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Archivo", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px;
+  --s-8: 32px; --s-12: 48px; --s-16: 64px; --s-24: 96px; --s-32: 128px;
+
+  --r-xs: 2px; --r-sm: 4px; --r-md: 8px; --r-lg: 12px; --r-pill: 999px;
+  --cell: 48px;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.625;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-xs); }
+
+.wrap {
+  max-width: 1200px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap-wide { max-width: 1440px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+section { padding-block: var(--s-24); }
+.band { border-top: 1px solid var(--border); }
+
+.eyebrow {
+  display: flex; align-items: center; gap: var(--s-2);
+  font-size: 12px; line-height: 16px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--text-2);
+}
+.eyebrow svg { width: 11px; height: 11px; fill: currentColor; flex: none; }
+.h2 { font-size: 40px; line-height: 44px; letter-spacing: -.02em; margin-top: var(--s-3); }
+.lede { font-size: 18px; line-height: 28px; color: var(--text-2); max-width: 62ch; margin-top: var(--s-4); }
+.mono { font-family: var(--font-mono); }
+
+/* ---------- barra ---------- */
+header.nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: rgba(16, 30, 53, .92); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 30; background: #101e35;
+}
+.nav .bar { display: flex; align-items: center; gap: var(--s-6); height: 64px; }
+.brand { display: flex; align-items: center; gap: var(--s-3); text-decoration: none; color: var(--text); flex: none; }
+.brand svg { width: 28px; height: 28px; display: block; }
+.brand b { font-family: var(--font-display); font-weight: 500; font-size: 18px; letter-spacing: -.01em; }
+.brand span { color: var(--text-2); font-weight: 400; }
+.nav nav { display: flex; gap: var(--s-6); margin-right: auto; }
+.nav nav a { color: var(--text-2); text-decoration: none; font-size: 14px; }
+.nav nav a:hover { color: var(--text); }
+.lang { display: flex; align-items: center; gap: 2px; font-family: var(--font-mono); font-size: 13px; flex: none; }
+.lang button {
+  background: none; border: 0; padding: 2px 6px; border-radius: var(--r-xs);
+  font: inherit; color: var(--text-3); cursor: pointer;
+}
+.lang button[aria-pressed="true"] { color: var(--text); background: var(--bg-raised); }
+
+/* ---------- pulsanti ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  height: 44px; padding-inline: var(--s-6); border-radius: var(--r-sm);
+  font-family: var(--font-sans); font-weight: 500; font-size: 16px;
+  border: 1px solid transparent; text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease), color 120ms var(--ease);
+}
+.btn.sm { height: 36px; padding-inline: var(--s-4); font-size: 14px; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.secondary { border-color: var(--border-strong); color: var(--text); }
+.btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- griglia dei cabinet ---------- */
+.grid-bg { position: relative; overflow: hidden; }
+.grid-bg::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  -webkit-mask-image: radial-gradient(85% 110% at 88% 8%, #000 18%, transparent 72%);
+  mask-image: radial-gradient(85% 110% at 88% 8%, #000 18%, transparent 72%);
+}
+.pattern { position: absolute; inset: 0; pointer-events: none; }
+.pattern i {
+  position: absolute; width: var(--cell); height: var(--cell); display: block;
+  opacity: .1; animation: cell 9s var(--ease) infinite;
+}
+@keyframes cell { 0%, 8% { opacity: 0 } 14% { opacity: .5 } 30%, 100% { opacity: .08 } }
+
+/* ---------- hero ---------- */
+.hero { padding-block: var(--s-24) var(--s-16); position: relative; }
+.hero .wrap { position: relative; }
+.hero h1 {
+  font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1.02; letter-spacing: -.03em;
+  max-width: 17ch; margin-top: var(--s-4);
+}
+.hero .lede { font-size: 21px; line-height: 30px; max-width: 54ch; }
+.actions { display: flex; gap: var(--s-3); flex-wrap: wrap; margin-top: var(--s-8); }
+.stats { display: flex; gap: var(--s-12); flex-wrap: wrap; margin-top: var(--s-16); }
+.stats div { min-width: 0; }
+.stats b {
+  display: block; font-family: var(--font-mono); font-weight: 500;
+  font-size: 32px; line-height: 1.1; letter-spacing: -.01em;
+}
+.stats span { font-size: 14px; color: var(--text-2); }
+
+/* ---------- barra di trasporto ---------- */
+.transport {
+  margin-top: var(--s-16); border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--bg-panel); display: flex; align-items: center; gap: var(--s-4);
+  padding: var(--s-3) var(--s-4); flex-wrap: wrap;
+}
+.go {
+  font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: .04em;
+  background: var(--live); color: var(--on-status); border: 0; border-radius: var(--r-sm);
+  height: 34px; padding-inline: var(--s-4); cursor: pointer;
+}
+.tc { font-family: var(--font-mono); font-size: 18px; }
+.transport .state { font-size: 14px; color: var(--text-2); min-width: 0; }
+.transport .state b { color: var(--standby); font-weight: 500; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* ---------- impaginato a due colonne ---------- */
+.split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 9fr); gap: var(--s-16); align-items: start; }
+.split.flip { grid-template-columns: minmax(0, 9fr) minmax(0, 7fr); }
+.split > * { min-width: 0; }
+.notes { display: grid; gap: var(--s-4); margin-top: var(--s-8); }
+.note { display: grid; grid-template-columns: 14px 1fr; gap: var(--s-3); align-items: start; }
+.note svg { width: 11px; height: 11px; margin-top: 8px; fill: var(--accent); }
+.note p { font-size: 15px; line-height: 24px; color: var(--text-2); }
+.note p b { color: var(--text); font-weight: 600; }
+
+/* ---------- il muro ---------- */
+.wall-box { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-panel); padding: var(--s-6); }
+.outs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-bottom: var(--s-3); }
+.out { border-top: 3px solid var(--o); padding-top: var(--s-2); min-width: 0; }
+.out .n { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--o); }
+.out .r { font-family: var(--font-mono); font-size: 12px; color: var(--text-2); }
+.wall { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; }
+.cab { aspect-ratio: 1 / .62; background: var(--bg-raised); border-radius: var(--r-xs); position: relative; }
+.cab[data-o]::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-xs); background: var(--o); opacity: .36; }
+.cab.gone { background: transparent; border: 1px dashed var(--border-strong); }
+.wall-legend { display: flex; gap: var(--s-4); flex-wrap: wrap; margin-top: var(--s-4); font-size: 13px; color: var(--text-3); }
+.wall-legend span { display: inline-flex; align-items: center; gap: var(--s-2); }
+.swatch { width: 10px; height: 10px; border-radius: var(--r-xs); border: 1px dashed var(--border-strong); }
+
+/* ---------- timeline ---------- */
+.tl { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-panel); overflow: hidden; }
+.tl .ruler {
+  position: relative; height: 34px; border-bottom: 1px solid var(--border);
+  background: var(--bg); font-family: var(--font-mono); font-size: 11px; color: var(--text-3);
+}
+.tl .ruler i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.tl .ruler span { position: absolute; top: 9px; transform: translateX(4px); }
+.cue {
+  position: absolute; top: 4px; height: 18px; padding-inline: 5px; border-radius: var(--r-xs);
+  font-family: var(--font-sans); font-size: 10px; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--on-status); transform: translateX(-1px); white-space: nowrap;
+}
+.track { display: grid; grid-template-columns: 148px 1fr; border-bottom: 1px solid var(--border); }
+.track:last-child { border-bottom: 0; }
+.track .head { padding: var(--s-3) var(--s-4); border-right: 1px solid var(--border); min-width: 0; }
+.track .head b { display: block; font-size: 13px; font-weight: 600; }
+.track .head span { font-size: 11px; color: var(--text-3); font-family: var(--font-mono); }
+.lane { position: relative; height: 58px; background:
+  repeating-linear-gradient(to right, transparent 0 calc(10% - 1px), var(--border) calc(10% - 1px), var(--border) 10%); }
+.clip {
+  position: absolute; top: 9px; bottom: 9px; border-radius: var(--r-xs);
+  background: var(--c); display: flex; align-items: center; padding-inline: 8px; overflow: hidden;
+}
+.clip span { font-size: 11px; font-weight: 600; color: var(--on-status); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kf { position: absolute; width: 7px; height: 7px; background: var(--text); transform: rotate(45deg); top: 50%; margin-top: -4px; }
+.play { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--alert); z-index: 3; }
+.play::before { content: ""; position: absolute; top: 0; left: -4px; border: 4px solid transparent; border-top-color: var(--alert); }
+.wave { position: absolute; inset: 0; opacity: .45;
+  background: repeating-linear-gradient(to right, transparent 0 2px, var(--on-status) 2px 3px); }
+
+/* ---------- chip degli ingressi ---------- */
+.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--s-3); margin-top: var(--s-8); }
+.chip {
+  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-card);
+  padding: var(--s-4); display: grid; gap: var(--s-1); min-width: 0;
+}
+.chip .top { display: flex; align-items: center; gap: var(--s-2); }
+.chip b { font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
+.chip p { font-size: 13px; line-height: 19px; color: var(--text-2); }
+
+/* ---------- tabella sponsor ---------- */
+.tablebox { border: 1px solid var(--border); border-radius: var(--r-md); overflow-x: auto; background: var(--bg-panel); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th {
+  text-align: left; background: var(--bg-raised); color: var(--text-2);
+  font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  padding: var(--s-3) var(--s-4); white-space: nowrap;
+}
+td { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-family: var(--font-mono); }
+
+/* ---------- codice ---------- */
+pre {
+  margin: var(--s-8) 0 0; padding: var(--s-4); overflow-x: auto;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md);
+  font-family: var(--font-mono); font-size: 13px; line-height: 22px; color: var(--text-2);
+}
+pre b { color: var(--text); font-weight: 500; }
+pre .k { color: var(--q-green); }
+
+/* ---------- specifiche ---------- */
+.specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; margin-top: var(--s-8);
+  border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+.spec { padding: var(--s-4) var(--s-6); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); min-width: 0; }
+.spec dt { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.spec dd { margin: var(--s-1) 0 0; font-family: var(--font-mono); font-size: 14px; }
+
+/* ---------- chiusura ---------- */
+.close { text-align: center; }
+.close h2 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.04; letter-spacing: -.025em; max-width: 20ch; margin-inline: auto; }
+.close .lede { margin-inline: auto; text-align: center; }
+.close .actions { justify-content: center; }
+
+/* ---------- piè di pagina ---------- */
+footer { background: var(--bg-panel); border-top: 1px solid var(--border); }
+.quartet { height: 3px; display: grid; grid-template-columns: repeat(4, 1fr); }
+footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--s-8); padding-block: var(--s-16) var(--s-8); }
+footer h4 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text); margin: 0 0 var(--s-3); }
+footer a { display: block; color: var(--text-2); text-decoration: none; font-size: 14px; padding-block: 3px; }
+footer a:hover { color: var(--text); }
+footer .legal { border-top: 1px solid var(--border); padding-block: var(--s-4) var(--s-16); font-size: 12px; color: var(--text-3); }
+
+@media (max-width: 900px) {
+  :root { --s-24: 64px; --s-32: 80px; }
+  .nav nav { display: none; }
+  .h2 { font-size: 32px; line-height: 36px; }
+  .split, .split.flip { grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+  .pattern { display: none; }  /* sul telefono le celle cadono sul testo */
+  .stats { gap: var(--s-8); }
+  .track { grid-template-columns: 104px 1fr; }
+  footer .cols { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .nav .bar { gap: var(--s-3); }
+  .brand span { display: none; }
+  .nav .btn { padding-inline: var(--s-3); }
+  .outs { grid-template-columns: repeat(2, 1fr); gap: var(--s-2); }
+  .hero .lede { font-size: 18px; line-height: 27px; }
+  .stats { gap: var(--s-6); }
+  table { min-width: 460px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 100 100">
+    <path d="M50 8 Q56 44 92 50 Q56 56 50 92 Q44 56 8 50 Q44 44 50 8 Z"/>
+  </symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap-wide bar">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <g fill="none" stroke-width="7.5" stroke-linecap="round">
+          <path d="M79.231 56.749 A30 30 0 0 1 56.749 79.231" stroke="#378ADD"/>
+          <path d="M43.251 79.231 A30 30 0 0 1 20.769 56.749" stroke="#1D9E75"/>
+          <path d="M20.769 43.251 A30 30 0 0 1 43.251 20.769" stroke="#EF9F27"/>
+          <path d="M56.749 20.769 A30 30 0 0 1 79.231 43.251" stroke="#D85A30"/>
+        </g>
+        <path d="M50 8 Q56 44 92 50 Q56 56 50 92 Q44 56 8 50 Q44 44 50 8 Z" fill="#FFFFFF"/>
+      </svg>
+      <b>Tornova <span>LEDwall Manager</span></b>
+    </a>
+    <nav>
+      <a href="#stage" data-it="Stage e pixel map" data-en="Stage and pixel map">Stage e pixel map</a>
+      <a href="#timeline" data-it="Timeline" data-en="Timeline">Timeline</a>
+      <a href="#sponsor" data-it="Sponsor" data-en="Sponsors">Sponsor</a>
+      <a href="#companion" data-it="Companion" data-en="Companion">Companion</a>
+      <a href="#requisiti" data-it="Requisiti" data-en="Requirements">Requisiti</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Lingua / Language">
+      <button type="button" id="lang-it" aria-pressed="true">IT</button>
+      <span aria-hidden="true">/</span>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </div>
+    <a class="btn sm primary" href="#prova" data-it="Scarica la prova" data-en="Download the trial">Scarica la prova</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============================ HERO ============================ -->
+  <section class="hero grid-bg">
+    <div class="pattern" id="pattern" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="eyebrow">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span data-it="Media server per eventi dal vivo · Windows" data-en="Media server for live events · Windows">Media server per eventi dal vivo · Windows</span>
+      </p>
+      <h1 data-it="Il ledwall mappato al pixel. Lo show al fotogramma."
+          data-en="The LED wall mapped pixel by pixel. The show, frame by frame.">Il ledwall mappato al pixel. Lo show al fotogramma.</h1>
+      <p class="lede"
+         data-it="Disegni il muro in millimetri, cabinet per cabinet. L'app ne ricava le pixel map, le manda su quattro uscite HDMI e fa partire la timeline al GO. Niente processore in mezzo, niente rete durante lo show."
+         data-en="You lay out the wall in millimetres, cabinet by cabinet. The app derives the pixel maps, sends them to four HDMI outputs and starts the timeline on GO. No processor in between, no network during the show.">
+        Disegni il muro in millimetri, cabinet per cabinet. L'app ne ricava le pixel map, le manda su quattro uscite HDMI e fa partire la timeline al GO. Niente processore in mezzo, niente rete durante lo show.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="#prova" data-it="Scarica la prova" data-en="Download the trial">Scarica la prova</a>
+        <a class="btn secondary" href="#timeline" data-it="Guarda la timeline" data-en="See the timeline">Guarda la timeline</a>
+      </div>
+
+      <div class="stats">
+        <div><b>4</b><span data-it="uscite HDMI, una pixel map ciascuna" data-en="HDMI outputs, one pixel map each">uscite HDMI, una pixel map ciascuna</span></div>
+        <div><b>60</b><span data-it="fotogrammi al secondo, misurati" data-en="frames per second, measured">fotogrammi al secondo, misurati</span></div>
+        <div><b>0</b><span data-it="connessioni di rete richieste in regia" data-en="network connections needed in the control room">connessioni di rete richieste in regia</span></div>
+      </div>
+
+      <div class="transport">
+        <button class="go" type="button">GO</button>
+        <span class="tc">00:04:12.08</span>
+        <span class="state">
+          <span class="dot" style="background: var(--standby)"></span>
+          <span data-it="Attende GO al cue 2 ·" data-en="Waiting for GO at cue 2 ·">Attende GO al cue 2 ·</span>
+          <b data-it="Ingresso squadre" data-en="Teams enter">Ingresso squadre</b>
+        </span>
+        <span class="state" style="margin-left:auto">
+          <span class="dot" style="background: var(--live)"></span>
+          <span data-it="4 uscite in onda" data-en="4 outputs on air">4 uscite in onda</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= STAGE E PIXEL MAP ===================== -->
+  <section class="band" id="stage">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+          <span data-it="Stage e pixel map" data-en="Stage and pixel map">Stage e pixel map</span></p>
+        <h2 class="h2" data-it="Il muro com'è davvero, non com'è comodo disegnarlo"
+            data-en="The wall as it really is, not as it's convenient to draw">Il muro com'è davvero, non com'è comodo disegnarlo</h2>
+        <p class="lede"
+           data-it="Lo stage è lo spazio fisico in millimetri: ledwall come griglie di cabinet, proiettori, monitor. Si trascinano con l'aggancio ai bordi, si tolgono i cabinet che mancano e le forme a L, i gradini e i buchi restano quelli del montaggio vero."
+           data-en="The stage is the physical space in millimetres: LED walls as cabinet grids, projectors, monitors. You drag them with edge snapping, remove the cabinets that aren't there, and L shapes, steps and holes stay exactly as the rig is.">
+          Lo stage è lo spazio fisico in millimetri: ledwall come griglie di cabinet, proiettori, monitor. Si trascinano con l'aggancio ai bordi, si tolgono i cabinet che mancano e le forme a L, i gradini e i buchi restano quelli del montaggio vero.
+        </p>
+        <div class="notes">
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Automap.</b> La pixel map si ricava dai cabinet: ogni uscita prende la sua fetta, con rotazione e specchio."
+               data-en="<b>Automap.</b> The pixel map comes from the cabinets: each output takes its slice, with rotation and mirroring."><b>Automap.</b> La pixel map si ricava dai cabinet: ogni uscita prende la sua fetta, con rotazione e specchio.</p></div>
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Adatta.</b> Se il processore è già configurato, si replica il suo schema invece di rifarlo: pattern di rilevamento e modello «dividi schermo»."
+               data-en="<b>Match.</b> If the processor is already configured, you replicate its layout instead of redoing it: detection pattern and the split-screen model."><b>Adatta.</b> Se il processore è già configurato, si replica il suo schema invece di rifarlo: pattern di rilevamento e modello «dividi schermo».</p></div>
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Senza i display.</b> Lo show si prepara su un altro PC: le uscite nascono «da assegnare» e si legano ai display in sala, senza toccare la mappa."
+               data-en="<b>Without the displays.</b> You prepare the show on another PC: outputs start out unassigned and get bound to the real displays on site, leaving the map untouched."><b>Senza i display.</b> Lo show si prepara su un altro PC: le uscite nascono «da assegnare» e si legano ai display in sala, senza toccare la mappa.</p></div>
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Esporta.</b> CSV, JSON e un PNG per ogni uscita, da passare a chi monta."
+               data-en="<b>Export.</b> CSV, JSON and one PNG per output, to hand to the rigging crew."><b>Esporta.</b> CSV, JSON e un PNG per ogni uscita, da passare a chi monta.</p></div>
+        </div>
+      </div>
+
+      <div class="wall-box">
+        <div class="outs">
+          <div class="out" style="--o: var(--q-amber)"><div class="n">Uscita 1</div><div class="r">256 × 384</div></div>
+          <div class="out" style="--o: var(--q-coral)"><div class="n">Uscita 2</div><div class="r">256 × 384</div></div>
+          <div class="out" style="--o: var(--q-green)"><div class="n">Uscita 3</div><div class="r">256 × 384</div></div>
+          <div class="out" style="--o: var(--q-blue)"><div class="n">Uscita 4</div><div class="r">256 × 384</div></div>
+        </div>
+        <div class="wall" id="wall" aria-hidden="true"></div>
+        <div class="wall-legend">
+          <span><span class="swatch"></span>
+            <span data-it="cabinet mancanti: la forma a L del montaggio" data-en="missing cabinets: the rig's L shape">cabinet mancanti: la forma a L del montaggio</span></span>
+          <span class="mono">21 cabinet 500 × 500 mm · pitch 3,9 · 1024 × 384 px</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== TIMELINE ========================== -->
+  <section class="band" id="timeline">
+    <div class="wrap">
+      <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+        <span data-it="Timeline e cue" data-en="Timeline and cues">Timeline e cue</span></p>
+      <h2 class="h2" data-it="Il GO fa una cosa sola, e la fa quando dici tu"
+          data-en="GO does one thing, and it does it when you say">Il GO fa una cosa sola, e la fa quando dici tu</h2>
+      <p class="lede"
+         data-it="Ogni traccia comanda un layer. I cue fermano, fanno aspettare, saltano o ripetono; i keyframe animano posizione, dimensione, rotazione, opacità e volume con curve Bézier. I layer audio si sommano in un mix con le loro uscite, e il suono parte 75 ms dopo il GO perché il primo attacco arrivi intero."
+         data-en="Each track drives a layer. Cues stop, wait, jump or loop; keyframes animate position, size, rotation, opacity and volume with Bézier curves. Audio layers sum into a mix with their own outputs, and sound starts 75 ms after GO so the first attack arrives whole.">
+        Ogni traccia comanda un layer. I cue fermano, fanno aspettare, saltano o ripetono; i keyframe animano posizione, dimensione, rotazione, opacità e volume con curve Bézier. I layer audio si sommano in un mix con le loro uscite, e il suono parte 75 ms dopo il GO perché il primo attacco arrivi intero.
+      </p>
+
+      <div class="tl" style="margin-top: var(--s-8)" aria-hidden="true">
+        <div class="ruler" id="ruler">
+          <span class="cue" style="left: 12%; background: var(--standby)">Pausa · Ingresso squadre</span>
+          <span class="cue" style="left: 46%; background: var(--q-blue)">Salto · Intervallo</span>
+          <span class="cue" style="left: 78%; background: var(--live)">Loop fino a GO</span>
+        </div>
+        <div class="track">
+          <div class="head"><b>Ledwall sud</b><span>video</span></div>
+          <div class="lane">
+            <div class="play" style="left: 29%"></div>
+            <div class="clip" style="--c: var(--q-blue); left: 2%; width: 26%"><span>intro-arena.mp4</span></div>
+            <div class="clip" style="--c: var(--q-blue); left: 30%; width: 44%"><span>starting-five.mov</span>
+              <i class="kf" style="left: 14%"></i><i class="kf" style="left: 38%"></i><i class="kf" style="left: 72%"></i>
+            </div>
+            <div class="clip" style="--c: var(--q-blue); left: 76%; width: 22%"><span>sponsor-loop.mp4</span></div>
+          </div>
+        </div>
+        <div class="track">
+          <div class="head"><b>Fascia LED</b><span>pagina web</span></div>
+          <div class="lane">
+            <div class="play" style="left: 29%"></div>
+            <div class="clip" style="--c: var(--q-green); left: 12%; width: 62%"><span>scoreboard.html</span></div>
+            <div class="clip" style="--c: var(--q-amber); left: 76%; width: 22%"><span>countdown</span></div>
+          </div>
+        </div>
+        <div class="track">
+          <div class="head"><b>Mix sala</b><span>audio · uscita 1-2</span></div>
+          <div class="lane">
+            <div class="play" style="left: 29%"></div>
+            <div class="clip" style="--c: var(--q-coral); left: 2%; width: 72%"><span class="wave"></span><span>walk-in.wav</span>
+              <i class="kf" style="left: 56%"></i><i class="kf" style="left: 68%"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); display: grid; gap: var(--s-6)">
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>Sei tipi di cue:</b> segno, pausa, stop, salto, loop e attesa. Cue precedente e successivo si eseguono come se ci si arrivasse suonando."
+             data-en="<b>Six kinds of cue:</b> marker, pause, stop, jump, loop and wait. Previous and next cue run as if you had played into them."><b>Sei tipi di cue:</b> segno, pausa, stop, salto, loop e attesa. Cue precedente e successivo si eseguono come se ci si arrivasse suonando.</p></div>
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>Ignora i cue:</b> un layer — la musica, un fondo — continua anche quando la timeline si ferma o salta."
+             data-en="<b>Ignore cues:</b> one layer — the music, a background — keeps going even when the timeline stops or jumps."><b>Ignora i cue:</b> un layer — la musica, un fondo — continua anche quando la timeline si ferma o salta.</p></div>
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>Più timeline insieme:</b> al GO di una, le altre vanno in pausa — tutte, nessuna o solo quelle che scegli."
+             data-en="<b>Several timelines at once:</b> when one goes, the others pause — all of them, none, or just the ones you pick."><b>Più timeline insieme:</b> al GO di una, le altre vanno in pausa — tutte, nessuna o solo quelle che scegli.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== CONTENUTI ========================== -->
+  <section class="band">
+    <div class="wrap">
+      <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+        <span data-it="Cosa mandi in onda" data-en="What you put on air">Cosa mandi in onda</span></p>
+      <h2 class="h2" data-it="Video, pagine web e quattro modi di ricevere il mondo di fuori"
+          data-en="Video, web pages and four ways to take in the outside world">Video, pagine web e quattro modi di ricevere il mondo di fuori</h2>
+      <p class="lede"
+         data-it="Video con decodifica hardware e loop senza buchi, immagini, audio, colori pieni e pagine web disegnate da Chromium alla dimensione che scegli. I file restano dove sono: lo show ne ricorda il percorso e li ritrova se li sposti."
+         data-en="Hardware-decoded video with seamless loops, images, audio, solid colours and web pages drawn by Chromium at the size you choose. Files stay where they are: the show remembers their path and finds them again if you move them.">
+        Video con decodifica hardware e loop senza buchi, immagini, audio, colori pieni e pagine web disegnate da Chromium alla dimensione che scegli. I file restano dove sono: lo show ne ricorda il percorso e li ritrova se li sposti.
+      </p>
+
+      <div class="chips">
+        <div class="chip">
+          <div class="top"><span class="dot" style="background: var(--live)"></span><b>NDI</b></div>
+          <p data-it="Le sorgenti in rete compaiono da sole nell'elenco. Serve NDI Tools o il Runtime."
+             data-en="Network sources appear in the list by themselves. Needs NDI Tools or the Runtime.">Le sorgenti in rete compaiono da sole nell'elenco. Serve NDI Tools o il Runtime.</p>
+        </div>
+        <div class="chip">
+          <div class="top"><span class="dot" style="background: var(--live)"></span><b>SRT</b></div>
+          <p data-it="L'app chiama il trasmettitore o aspetta che chiami lui. Latenza, passphrase e stream ID."
+             data-en="The app calls the sender, or waits for the sender to call. Latency, passphrase and stream ID.">L'app chiama il trasmettitore o aspetta che chiami lui. Latenza, passphrase e stream ID.</p>
+        </div>
+        <div class="chip">
+          <div class="top"><span class="dot" style="background: var(--live)"></span><b>RTSP</b></div>
+          <p data-it="Telecamere IP ed encoder, trasporto automatico, TCP o UDP. La password non finisce nei log."
+             data-en="IP cameras and encoders, automatic transport, TCP or UDP. The password never reaches the logs.">Telecamere IP ed encoder, trasporto automatico, TCP o UDP. La password non finisce nei log.</p>
+        </div>
+        <div class="chip">
+          <div class="top"><span class="dot" style="background: var(--live)"></span>
+            <b data-it="Schede di acquisizione" data-en="Capture cards">Schede di acquisizione</b></div>
+          <p data-it="HDMI, SDI o webcam viste da DirectShow, con risoluzione e fps automatici o scelti."
+             data-en="HDMI, SDI or webcams seen through DirectShow, with automatic or chosen resolution and fps.">HDMI, SDI o webcam viste da DirectShow, con risoluzione e fps automatici o scelti.</p>
+        </div>
+      </div>
+      <p class="lede" style="margin-top: var(--s-6); font-size: 15px"
+         data-it="Un ingresso si apre una volta sola, anche se lo usi su più layer e più timeline. Se il segnale cade resta l'ultimo fotogramma, e il collegamento si rifà da solo dopo 15 secondi di silenzio."
+         data-en="An input opens only once, however many layers and timelines use it. If the signal drops the last frame stays on screen, and the connection rebuilds itself after 15 seconds of silence.">
+        Un ingresso si apre una volta sola, anche se lo usi su più layer e più timeline. Se il segnale cade resta l'ultimo fotogramma, e il collegamento si rifà da solo dopo 15 secondi di silenzio.
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================== SPONSOR =========================== -->
+  <section class="band" id="sponsor">
+    <div class="wrap split flip">
+      <div class="tablebox">
+        <table>
+          <caption class="mono" style="caption-side: top; text-align: left; padding: var(--s-3) var(--s-4); font-size: 11px; color: var(--text-3); letter-spacing: .06em; text-transform: uppercase;">
+            <span data-it="Passaggi di oggi · timeline Sponsor serale" data-en="Today's plays · Evening sponsors timeline">Passaggi di oggi · timeline Sponsor serale</span>
+          </caption>
+          <thead>
+            <tr>
+              <th data-it="Azienda" data-en="Company">Azienda</th>
+              <th data-it="Settore" data-en="Sector">Settore</th>
+              <th class="num" data-it="Oggi" data-en="Today">Oggi</th>
+              <th class="num" data-it="In tutto" data-en="Total">In tutto</th>
+              <th class="num" data-it="Sugli schermi" data-en="On screen">Sugli schermi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Bersani Impianti</td><td data-it="Edilizia" data-en="Construction">Edilizia</td><td class="num">8</td><td class="num">214</td><td class="num">06:24</td></tr>
+            <tr><td>Caffè Mattei</td><td data-it="Alimentare" data-en="Food">Alimentare</td><td class="num">8</td><td class="num">209</td><td class="num">06:24</td></tr>
+            <tr><td>Autofficina Po</td><td data-it="Automotive" data-en="Automotive">Automotive</td><td class="num">6</td><td class="num">158</td><td class="num">04:48</td></tr>
+            <tr><td>Farmacia Centrale</td><td data-it="Salute" data-en="Health">Salute</td><td class="num">6</td><td class="num">151</td><td class="num">04:48</td></tr>
+            <tr><td>Studio Lari</td><td data-it="Servizi" data-en="Services">Servizi</td><td class="num">4</td><td class="num">96</td><td class="num">03:12</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+          <span data-it="Sponsor" data-en="Sponsors">Sponsor</span></p>
+        <h2 class="h2" data-it="La timeline degli sponsor la scrive l'app"
+            data-en="The app writes the sponsor timeline for you">La timeline degli sponsor la scrive l'app</h2>
+        <p class="lede"
+           data-it="Scrivi le aziende e le loro regole — almeno N passaggi, oppure almeno N secondi — e l'app genera la timeline: ordine casuale, mai la stessa azienda due volte di fila, mai due dello stesso settore vicine, passaggi distribuiti il più lontano possibile."
+           data-en="You enter the companies and their rules — at least N plays, or at least N seconds — and the app generates the timeline: random order, never the same company twice in a row, never two from the same sector side by side, plays spread as far apart as they can be.">
+          Scrivi le aziende e le loro regole — almeno N passaggi, oppure almeno N secondi — e l'app genera la timeline: ordine casuale, mai la stessa azienda due volte di fila, mai due dello stesso settore vicine, passaggi distribuiti il più lontano possibile.
+        </p>
+        <div class="notes">
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>I passaggi si contano quando si vedono davvero:</b> timeline sugli schermi, uscite in onda coi contenuti, layer visibile. Un nero o una pausa non contano due volte."
+               data-en="<b>Plays are counted only when they're really seen:</b> timeline on the screens, outputs on air with content, layer visible. A blackout or a pause is never counted twice."><b>I passaggi si contano quando si vedono davvero:</b> timeline sugli schermi, uscite in onda coi contenuti, layer visibile. Un nero o una pausa non contano due volte.</p></div>
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Il report in Excel</b> ha i passaggi per giorno e azienda, il totale e il tempo sugli schermi. È quello che mandi allo sponsor."
+               data-en="<b>The Excel report</b> has plays per day and company, the total and the time on screen. It's what you send the sponsor."><b>Il report in Excel</b> ha i passaggi per giorno e azienda, il totale e il tempo sugli schermi. È quello che mandi allo sponsor.</p></div>
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Durata massima</b> da un minuto a quattro ore: se le regole chiedono di più, i passaggi si riproporzionano e ogni azienda passa almeno una volta."
+               data-en="<b>A maximum duration</b> from one minute to four hours: if the rules ask for more, plays are scaled down and every company still gets at least one."><b>Durata massima</b> da un minuto a quattro ore: se le regole chiedono di più, i passaggi si riproporzionano e ogni azienda passa almeno una volta.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== COMPANION ========================== -->
+  <section class="band" id="companion">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+          <span data-it="API e Companion" data-en="API and Companion">API e Companion</span></p>
+        <h2 class="h2" data-it="Dal tuo Stream Deck, o da qualunque cosa sappia fare una POST"
+            data-en="From your Stream Deck, or anything that can make a POST">Dal tuo Stream Deck, o da qualunque cosa sappia fare una POST</h2>
+        <p class="lede"
+           data-it="Un'API HTTP con REST e WebSocket sulla porta 7460: GO, pausa, stop, salto, cue precedente e successivo, «vai al cue» per nome, solo anteprima, stop di tutto. Lo stato arriva in tempo reale. Ogni richiesta porta un token, e di serie l'API risponde solo da questo PC."
+           data-en="An HTTP API with REST and WebSocket on port 7460: GO, pause, stop, jump, previous and next cue, go-to-cue by name, preview only, stop everything. State arrives in real time. Every request carries a token, and by default the API answers only on this PC.">
+          Un'API HTTP con REST e WebSocket sulla porta 7460: GO, pausa, stop, salto, cue precedente e successivo, «vai al cue» per nome, solo anteprima, stop di tutto. Lo stato arriva in tempo reale. Ogni richiesta porta un token, e di serie l'API risponde solo da questo PC.
+        </p>
+        <div class="notes">
+          <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+            <p data-it="<b>Il modulo Bitfocus Companion</b> ha un'azione per ogni comando, i feedback sullo stato, le variabili col tempo che manca e i preset già pronti per ogni cue dello show."
+               data-en="<b>The Bitfocus Companion module</b> has an action for every command, state feedbacks, variables with the remaining time and presets already built for every cue in the show."><b>Il modulo Bitfocus Companion</b> ha un'azione per ogni comando, i feedback sullo stato, le variabili col tempo che manca e i preset già pronti per ogni cue dello show.</p></div>
+        </div>
+      </div>
+      <div>
+<pre><span class="k">POST</span> /api/timelines/<b>intervallo</b>/go
+Authorization: Bearer <b>&lt;token&gt;</b>
+
+<span class="k">{</span> "restart": false, "previewOnly": false <span class="k">}</span>
+
+<span class="k">GET</span> /api/state            <span style="color:var(--text-3)">↓ websocket</span>
+<span class="k">{</span> "timeline": "intervallo",
+  "state": "waiting-go",
+  "cue": <b>"Ingresso squadre"</b>,
+  "remaining": "00:00:18.04" <span class="k">}</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= DURANTE LO SHOW ======================= -->
+  <section class="band">
+    <div class="wrap">
+      <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+        <span data-it="Durante lo show" data-en="During the show">Durante lo show</span></p>
+      <h2 class="h2" data-it="La rete può anche cadere"
+          data-en="The network is allowed to fail">La rete può anche cadere</h2>
+      <div class="notes" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--s-8); margin-top: var(--s-8)">
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>La licenza vive su un file firmato</b> valido un anno: l'app lo rinnova quando c'è rete e non la chiede mai mentre lavori. Una licenza, una copia aperta."
+             data-en="<b>The licence lives in a signed file</b> valid for a year: the app renews it when there's a connection and never asks for one while you work. One licence, one running copy."><b>La licenza vive su un file firmato</b> valido un anno: l'app lo rinnova quando c'è rete e non la chiede mai mentre lavori. Una licenza, una copia aperta.</p></div>
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>Salvataggio automatico</b> ogni cinque minuti, con le ultime quindici versioni dello show in una cartella accanto al file."
+             data-en="<b>Autosave</b> every five minutes, keeping the last fifteen versions of the show in a folder beside the file."><b>Salvataggio automatico</b> ogni cinque minuti, con le ultime quindici versioni dello show in una cartella accanto al file.</p></div>
+        <div class="note"><svg aria-hidden="true"><use href="#star"/></svg>
+          <p data-it="<b>ESC su una finestra di uscita</b> toglie tutto dall'onda. Il comando più importante è quello che ferma le cose."
+             data-en="<b>ESC on an output window</b> takes everything off air. The most important control is the one that stops things."><b>ESC su una finestra di uscita</b> toglie tutto dall'onda. Il comando più importante è quello che ferma le cose.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== REQUISITI ========================== -->
+  <section class="band" id="requisiti">
+    <div class="wrap">
+      <p class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>
+        <span data-it="Requisiti" data-en="Requirements">Requisiti</span></p>
+      <h2 class="h2" data-it="Cosa serve sotto" data-en="What it runs on">Cosa serve sotto</h2>
+      <dl class="specs">
+        <div class="spec"><dt data-it="Sistema" data-en="System">Sistema</dt><dd>Windows 10 2004+</dd></div>
+        <div class="spec"><dt data-it="Grafica" data-en="Graphics">Grafica</dt><dd>Direct3D 11.1</dd></div>
+        <div class="spec"><dt data-it="Uscite" data-en="Outputs">Uscite</dt><dd data-it="fino a 4 display" data-en="up to 4 displays">fino a 4 display</dd></div>
+        <div class="spec"><dt data-it="Decodifica" data-en="Decoding">Decodifica</dt><dd>D3D11VA · FFmpeg</dd></div>
+        <div class="spec"><dt data-it="Controllo" data-en="Control">Controllo</dt><dd>REST · WebSocket :7460</dd></div>
+        <div class="spec"><dt data-it="Lingue" data-en="Languages">Lingue</dt><dd>Italiano · English</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- =========================== CHIUSURA ========================== -->
+  <section class="band close" id="prova">
+    <div class="wrap">
+      <h2 class="h2" data-it="Provalo sul tuo muro, prima di comprarlo"
+          data-en="Try it on your own wall before you buy it">Provalo sul tuo muro, prima di comprarlo</h2>
+      <p class="lede"
+         data-it="La prova ha tutte le funzioni, senza limiti su uscite, timeline o media: si chiude da sola dopo trenta minuti di utilizzo, e si riparte da capo. Basta per montare uno stage vero e vedere se la mappa torna."
+         data-en="The trial has every feature, with no limits on outputs, timelines or media: it closes itself after thirty minutes of use, and you start again. That's enough to build a real stage and see whether the map lines up.">
+        La prova ha tutte le funzioni, senza limiti su uscite, timeline o media: si chiude da sola dopo trenta minuti di utilizzo, e si riparte da capo. Basta per montare uno stage vero e vedere se la mappa torna.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="#" data-it="Scarica per Windows" data-en="Download for Windows">Scarica per Windows</a>
+        <a class="btn secondary" href="#" data-it="Vedi i piani e i prezzi" data-en="See plans and pricing">Vedi i piani e i prezzi</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="quartet" aria-hidden="true">
+    <span style="background: var(--q-amber)"></span><span style="background: var(--q-coral)"></span>
+    <span style="background: var(--q-green)"></span><span style="background: var(--q-blue)"></span>
+  </div>
+  <div class="wrap cols">
+    <div>
+      <a class="brand" href="#top" style="color: var(--text)">
+        <svg viewBox="0 0 100 100" aria-hidden="true" width="26" height="26">
+          <g fill="none" stroke-width="7.5" stroke-linecap="round">
+            <path d="M79.231 56.749 A30 30 0 0 1 56.749 79.231" stroke="#378ADD"/>
+            <path d="M43.251 79.231 A30 30 0 0 1 20.769 56.749" stroke="#1D9E75"/>
+            <path d="M20.769 43.251 A30 30 0 0 1 43.251 20.769" stroke="#EF9F27"/>
+            <path d="M56.749 20.769 A30 30 0 0 1 79.231 43.251" stroke="#D85A30"/>
+          </g>
+          <path d="M50 8 Q56 44 92 50 Q56 56 50 92 Q44 56 8 50 Q44 44 50 8 Z" fill="#FFFFFF"/>
+        </svg>
+        <b>Tornova</b>
+      </a>
+      <p style="margin-top: var(--s-3); max-width: 34ch; font-size: 14px; color: var(--text-2)"
+         data-it="Software e tabelloni per eventi dal vivo. Progettati e costruiti in Italia, usati in tutto il mondo."
+         data-en="Software and scoreboards for live events. Designed and built in Italy, used all over the world.">
+        Software e tabelloni per eventi dal vivo. Progettati e costruiti in Italia, usati in tutto il mondo.
+      </p>
+    </div>
+    <div>
+      <h4 data-it="Prodotti" data-en="Products">Prodotti</h4>
+      <a href="#">LEDwall Manager</a><a href="#">Basket Scoreboard</a>
+      <a href="#" data-it="Tabelloni custom" data-en="Custom scoreboards">Tabelloni custom</a>
+      <a href="#" data-it="Console e sirene" data-en="Consoles and sirens">Console e sirene</a>
+    </div>
+    <div>
+      <h4 data-it="Assistenza" data-en="Support">Assistenza</h4>
+      <a href="#" data-it="Documentazione" data-en="Documentation">Documentazione</a>
+      <a href="#" data-it="Download" data-en="Downloads">Download</a>
+      <a href="#" data-it="Le mie licenze" data-en="My licences">Le mie licenze</a>
+      <a href="#" data-it="Contatti" data-en="Contact">Contatti</a>
+    </div>
+    <div>
+      <h4 data-it="Azienda" data-en="Company">Azienda</h4>
+      <a href="#" data-it="Chi siamo" data-en="About us">Chi siamo</a>
+      <a href="#" data-it="Il laboratorio" data-en="The workshop">Il laboratorio</a>
+      <a href="#" data-it="Condizioni di vendita" data-en="Terms of sale">Condizioni di vendita</a>
+      <a href="#">Privacy</a>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <p data-it="© 2026 Tornova · P. IVA 00000000000 · Prototipo della landing: prezzi, foto e dati societari da inserire."
+       data-en="© 2026 Tornova · VAT 00000000000 · Landing prototype: prices, photos and company details still to come.">
+      © 2026 Tornova · P. IVA 00000000000 · Prototipo della landing: prezzi, foto e dati societari da inserire.
+    </p>
+  </div>
+</footer>
+
+<script>
+// --- il muro: 8 × 3 cabinet, due mancanti in alto a destra (forma a L) e un buco
+(function () {
+  var wall = document.getElementById('wall');
+  if (!wall) return;
+  var colors = ['var(--q-amber)', 'var(--q-coral)', 'var(--q-green)', 'var(--q-blue)'];
+  var missing = { '0-7': 1, '1-7': 1, '1-3': 1 };
+  for (var r = 0; r < 3; r++) {
+    for (var c = 0; c < 8; c++) {
+      var d = document.createElement('div');
+      d.className = 'cab';
+      if (missing[r + '-' + c]) {
+        d.className += ' gone';
+      } else {
+        d.setAttribute('data-o', '');
+        d.style.setProperty('--o', colors[Math.floor(c / 2)]);
+      }
+      wall.appendChild(d);
+    }
+  }
+})();
+
+// --- test pattern: le celle si accendono come nella prova delle uscite
+(function () {
+  var host = document.getElementById('pattern');
+  if (!host) return;
+  var colors = ['var(--q-amber)', 'var(--q-coral)', 'var(--q-green)', 'var(--q-blue)'];
+  // solo nella metà destra: sul testo la griglia si legge peggio
+  var cell = 48, rows = 11, seeds = [];
+  for (var n = 0; n < 22; n++) {
+    var el = document.createElement('i');
+    el.style.background = colors[n % 4];
+    el.style.animationDelay = (Math.random() * 9).toFixed(2) + 's';
+    el.style.top = (Math.floor(Math.random() * rows) * cell) + 'px';
+    host.appendChild(el);
+    seeds.push({ el: el, x: Math.random() });
+  }
+  function layout() {
+    var cols = Math.ceil(host.offsetWidth / cell);
+    var first = Math.ceil(cols * 0.52);
+    var span = Math.max(1, cols - first);
+    for (var i = 0; i < seeds.length; i++) {
+      seeds[i].el.style.left = ((first + Math.floor(seeds[i].x * span)) * cell) + 'px';
+    }
+  }
+  layout();
+  window.addEventListener('resize', layout);
+})();
+
+// --- righello della timeline
+(function () {
+  var ruler = document.getElementById('ruler');
+  if (!ruler) return;
+  for (var n = 1; n < 10; n++) {
+    var line = document.createElement('i');
+    line.style.left = (n * 10) + '%';
+    ruler.appendChild(line);
+    var t = document.createElement('span');
+    t.style.left = (n * 10) + '%';
+    t.textContent = '00:0' + n + ':00';
+    ruler.appendChild(t);
+  }
+})();
+
+// --- le due lingue, per vedere se il layout regge l'inglese
+(function () {
+  var it = document.getElementById('lang-it'), en = document.getElementById('lang-en');
+  function set(lang) {
+    document.documentElement.lang = lang;
+    var nodes = document.querySelectorAll('[data-' + lang + ']');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].innerHTML = nodes[i].getAttribute('data-' + lang);
+    }
+    it.setAttribute('aria-pressed', String(lang === 'it'));
+    en.setAttribute('aria-pressed', String(lang === 'en'));
+  }
+  it.addEventListener('click', function () { set('it'); });
+  en.addEventListener('click', function () { set('en'); });
+})();
+</script>

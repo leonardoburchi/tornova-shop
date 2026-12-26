@@ -1,0 +1,219 @@
+/* =====================================================================
+   TORNOVA — token del design system
+   Regole e motivazioni: ../../DESIGN.md
+
+   Due modi dello stesso sistema:
+     .sala   chiaro  — shop, checkout, account, pagine di testo (default)
+     .regia  scuro   — home, landing, schede tabellone, area tecnica, admin
+
+   Si applicano a <body> o a una singola <section>: una sezione .sala dentro
+   una pagina .regia e' legittima (per esempio un modulo).
+   <html data-theme="dark|light"> forza il modo su tutto il sito.
+
+   I tre caratteri arrivano da next/font (self-hosted) come --tn-space-grotesk,
+   --tn-archivo e --tn-jetbrains-mono; i fallback qui sotto tengono il file
+   valido anche fuori dall'applicazione.
+   ===================================================================== */
+
+:root {
+    /* --- Caratteri -------------------------------------------------- */
+    --font-display: var(--tn-space-grotesk, "Space Grotesk"), system-ui, sans-serif;
+    --font-sans: var(--tn-archivo, "Archivo"), system-ui, -apple-system, sans-serif;
+    --font-mono: var(--tn-jetbrains-mono, "JetBrains Mono"), "Cascadia Mono", Consolas, monospace;
+
+    /* --- Scala tipografica ------------------------------------------ */
+    --t-xs: 0.75rem;      --lh-xs: 1rem;        /* 12 / 16 */
+    --t-sm: 0.875rem;     --lh-sm: 1.25rem;     /* 14 / 20 */
+    --t-base: 1rem;       --lh-base: 1.625rem;  /* 16 / 26 */
+    --t-md: 1.125rem;     --lh-md: 1.75rem;     /* 18 / 28 */
+    --t-lg: 1.3125rem;    --lh-lg: 1.875rem;    /* 21 / 30 */
+    --t-xl: 1.75rem;      --lh-xl: 2.125rem;    /* 28 / 34 */
+    --t-2xl: 2.5rem;      --lh-2xl: 2.75rem;    /* 40 / 44 */
+    --t-3xl: 3.5rem;      --lh-3xl: 3.625rem;   /* 56 / 58 */
+    --t-4xl: 5rem;        --lh-4xl: 5rem;       /* 80 / 80 */
+
+    --tr-tight: -0.01em;
+    --tr-tighter: -0.02em;
+    --tr-tightest: -0.03em;
+    --tr-caps: 0.06em;
+
+    /* --- Spazio ------------------------------------------------------ */
+    --s-1: 4px;   --s-2: 8px;   --s-3: 12px;  --s-4: 16px;
+    --s-6: 24px;  --s-8: 32px;  --s-12: 48px; --s-16: 64px;
+    --s-24: 96px; --s-32: 128px; --s-40: 160px;
+
+    --container: 1200px;
+    --container-wide: 1440px;
+    --measure: 68ch;
+    --gutter: 24px;
+    --section: 128px;
+    --cell: 48px;            /* passo della griglia dei cabinet */
+
+    /* --- Forma ------------------------------------------------------- */
+    --r-xs: 2px; --r-sm: 4px; --r-md: 8px; --r-lg: 12px; --r-pill: 999px;
+
+    /* --- Movimento --------------------------------------------------- */
+    --ease: cubic-bezier(.2, 0, 0, 1);
+    --dur-1: 120ms;   /* stati */
+    --dur-2: 200ms;   /* pannelli */
+    --dur-3: 320ms;   /* entrate in pagina */
+
+    /* --- Il quartetto del logo (uguale nei due modi) ------------------ */
+    --q-amber: #EF9F27;
+    --q-coral: #D85A30;
+    --q-green: #1D9E75;
+    --q-blue: #378ADD;
+
+    --on-status: #0B1526;    /* testo sopra una pastiglia piena */
+}
+
+/* =====================================================================
+   SALA — modo chiaro (default)
+   ===================================================================== */
+
+:root,
+.sala {
+    --bg: #F4F6FA;
+    --bg-panel: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-raised: #E6ECF5;
+    --border: #D5DCE8;
+    --border-strong: #B9C4D6;
+
+    --text: #16325C;         /* 11,4:1 su --bg-panel */
+    --text-2: #5A6B86;       /*  5,4:1 — piu' scuro dell'app: su bianco serve */
+    --text-3: #8FA0B8;       /*  2,7:1 — solo decorativo e disattivato */
+
+    --accent: #2A72BE;       /* riempimento: testo bianco a 4,9:1 */
+    --accent-hover: #185FA5;
+    --accent-link: #185FA5;  /* 6,5:1 su bianco */
+    --accent-weak: rgba(55, 138, 221, .12);
+
+    --live: #0F6B4F;         /* 6,5:1 */
+    --standby: #8A5A0B;      /* 5,9:1 */
+    --alert: #A33C15;        /* 6,5:1 */
+
+    --live-fill: #1D9E75;    /* pastiglie piene: colore acceso + --on-status */
+    --standby-fill: #EF9F27;
+    --alert-fill: #D85A30;
+
+    --grid-line: rgba(22, 50, 92, .07);
+    --shadow-1: 0 1px 2px rgba(22, 50, 92, .08);
+    --shadow-2: 0 8px 24px rgba(22, 50, 92, .12);
+
+    --logo-star: #16325C;
+    color-scheme: light;
+}
+
+/* =====================================================================
+   REGIA — modo scuro
+   ===================================================================== */
+
+.regia,
+:root[data-theme="dark"] {
+    --bg: #0B1526;
+    --bg-panel: #101E35;
+    --bg-card: rgba(22, 50, 92, .55);
+    --bg-raised: #16325C;        /* blu notte del logo */
+    --border: #243A5E;
+    --border-strong: #30507E;
+
+    --text: #FFFFFF;             /* 18,3:1 */
+    --text-2: #8FA0B8;           /*  6,9:1 */
+    --text-3: #6B7A94;           /*  4,2:1 — solo testo grande o disattivato */
+
+    --accent: #378ADD;
+    --accent-hover: #4E99E3;
+    --accent-link: #378ADD;      /* 5,1:1 sul fondo */
+    --accent-weak: rgba(55, 138, 221, .16);
+
+    --live: #1D9E75;
+    --standby: #EF9F27;
+    --alert: #D85A30;
+
+    --live-fill: #1D9E75;
+    --standby-fill: #EF9F27;
+    --alert-fill: #D85A30;
+
+    --grid-line: rgba(36, 58, 94, .85);
+    --shadow-1: none;            /* in regia il rilievo si fa coi bordi */
+    --shadow-2: none;
+
+    --logo-star: #FFFFFF;
+    color-scheme: dark;
+}
+
+/* Il sistema segue le preferenze solo dove la pagina non ha scelto. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]):not(.sala) {
+        --bg: #0B1526;
+        --bg-panel: #101E35;
+        --bg-card: rgba(22, 50, 92, .55);
+        --bg-raised: #16325C;
+        --border: #243A5E;
+        --border-strong: #30507E;
+        --text: #FFFFFF;
+        --text-2: #8FA0B8;
+        --text-3: #6B7A94;
+        --accent: #378ADD;
+        --accent-hover: #4E99E3;
+        --accent-link: #378ADD;
+        --accent-weak: rgba(55, 138, 221, .16);
+        --live: #1D9E75;
+        --standby: #EF9F27;
+        --alert: #D85A30;
+        --grid-line: rgba(36, 58, 94, .85);
+        --shadow-1: none;
+        --shadow-2: none;
+        --logo-star: #FFFFFF;
+        color-scheme: dark;
+    }
+}
+
+/* =====================================================================
+   Base
+   ===================================================================== */
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--t-base);
+    line-height: var(--lh-base);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; }
+h1 { font-size: var(--t-3xl); line-height: var(--lh-3xl); letter-spacing: var(--tr-tighter); }
+h2 { font-size: var(--t-2xl); line-height: var(--lh-2xl); letter-spacing: var(--tr-tighter); }
+h3 { font-size: var(--t-xl); line-height: var(--lh-xl); letter-spacing: var(--tr-tight); }
+
+a { color: var(--accent-link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--r-xs);
+}
+
+code, kbd, samp, .mono { font-family: var(--font-mono); }
+
+@media (max-width: 900px) {
+    :root {
+        --t-4xl: 2.5rem;  --lh-4xl: 2.625rem;
+        --t-3xl: 2.5rem;  --lh-3xl: 2.75rem;
+        --t-2xl: 2rem;    --lh-2xl: 2.25rem;
+        --section: 64px;
+        --gutter: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+    }
+}

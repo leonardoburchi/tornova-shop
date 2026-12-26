@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="32" height="32" role="img" aria-label="Tornova">
+  <title>Tornova — favicon</title>
+  <rect width="100" height="100" rx="22" fill="#16325C"/>
+  <g transform="translate(12 12) scale(0.76)">
+    <g fill="none" stroke-width="8" stroke-linecap="round">
+      <path d="M76.915 57.718 A28 28 0 0 1 57.718 76.915" stroke="#378ADD"/>
+      <path d="M42.282 76.915 A28 28 0 0 1 23.085 57.718" stroke="#1D9E75"/>
+      <path d="M23.085 42.282 A28 28 0 0 1 42.282 23.085" stroke="#EF9F27"/>
+      <path d="M57.718 23.085 A28 28 0 0 1 76.915 42.282" stroke="#D85A30"/>
+    </g>
+    <path d="M50 12 Q59 41 88 50 Q59 59 50 88 Q41 59 12 50 Q41 41 50 12 Z" fill="#FFFFFF"/>
+  </g>
+</svg>
